@@ -1,0 +1,206 @@
+/* OpenKraken Themes — closely matching GitKraken Dark, Light, High Contrast & Midnight */
+
+:root,
+[data-theme="dark"] {
+  --bg-app: #161a21;
+  --bg-chrome: #222731;
+  --bg-toolbar: #1e232c;
+  --bg-sidebar: #161a21;
+  --bg-canvas: #1b1f27;
+  --bg-inspector: #181c24;
+  --bg-elevated: #2a303c;
+  --bg-hover: #2f3644;
+  --bg-active: #343d4d;
+  --bg-input: #14181f;
+  --bg-modal: #1e232c;
+
+  --border-subtle: #282e39;
+  --border-default: #323946;
+  --border-strong: #434d5e;
+
+  --text-primary: #e2e8f0;
+  --text-secondary: #8b949e;
+  --text-muted: #636d7a;
+  --text-inverse: #0f1419;
+
+  --accent-teal: #1fb59b;
+  --accent-teal-hover: #26c6a9;
+  --accent-teal-soft: rgba(31, 181, 155, 0.16);
+  --accent-green: #3fb950;
+  --accent-green-hover: #4ac85c;
+  --accent-green-soft: rgba(63, 185, 80, 0.16);
+  --accent-red: #f85149;
+  --accent-red-soft: rgba(248, 81, 73, 0.16);
+  --accent-amber: #d29922;
+  --accent-amber-soft: rgba(210, 153, 34, 0.16);
+  --accent-blue: #58a6ff;
+  --accent-blue-soft: rgba(88, 166, 255, 0.16);
+  --accent-purple: #a87ffb;
+  --accent-purple-soft: rgba(168, 127, 251, 0.16);
+
+  --diff-add-bg: rgba(46, 160, 67, 0.18);
+  --diff-add-gutter: rgba(46, 160, 67, 0.30);
+  --diff-add-text: #7ee787;
+  --diff-del-bg: rgba(248, 81, 73, 0.18);
+  --diff-del-gutter: rgba(248, 81, 73, 0.30);
+  --diff-del-text: #ffa198;
+  --diff-hunk-bg: rgba(88, 166, 255, 0.10);
+
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --xterm-bg: #12151b;
+  --xterm-fg: #e2e8f0;
+  --xterm-cursor: #1fb59b;
+}
+
+[data-theme="light"] {
+  --bg-app: #f3f5f8;
+  --bg-chrome: #e5e9f0;
+  --bg-toolbar: #eef1f6;
+  --bg-sidebar: #f5f7fa;
+  --bg-canvas: #ffffff;
+  --bg-inspector: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e7ebf2;
+  --bg-active: #dce3ee;
+  --bg-input: #ffffff;
+  --bg-modal: #ffffff;
+
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  --accent-teal: #0d9488;
+  --accent-teal-hover: #14b8a6;
+  --accent-teal-soft: rgba(13, 148, 136, 0.12);
+  --accent-green: #16a34a;
+  --accent-green-hover: #22c55e;
+  --accent-green-soft: rgba(22, 163, 74, 0.12);
+  --accent-red: #dc2626;
+  --accent-red-soft: rgba(220, 38, 38, 0.12);
+  --accent-amber: #d97706;
+  --accent-amber-soft: rgba(217, 119, 6, 0.14);
+  --accent-blue: #2563eb;
+  --accent-blue-soft: rgba(37, 99, 235, 0.12);
+  --accent-purple: #7c3aed;
+  --accent-purple-soft: rgba(124, 58, 237, 0.12);
+
+  --diff-add-bg: rgba(22, 163, 74, 0.12);
+  --diff-add-gutter: rgba(22, 163, 74, 0.22);
+  --diff-add-text: #166534;
+  --diff-del-bg: rgba(220, 38, 38, 0.11);
+  --diff-del-gutter: rgba(220, 38, 38, 0.20);
+  --diff-del-text: #991b1b;
+  --diff-hunk-bg: rgba(37, 99, 235, 0.08);
+
+  --shadow-popover: 0 12px 32px rgba(15, 23, 42, 0.18);
+  --xterm-bg: #1e293b;
+  --xterm-fg: #f8fafc;
+  --xterm-cursor: #14b8a6;
+}
+
+[data-theme="high-contrast"] {
+  --bg-app: #000000;
+  --bg-chrome: #0a0c10;
+  --bg-toolbar: #0e1117;
+  --bg-sidebar: #050608;
+  --bg-canvas: #000000;
+  --bg-inspector: #050608;
+  --bg-elevated: #161b22;
+  --bg-hover: #21262d;
+  --bg-active: #30363d;
+  --bg-input: #000000;
+  --bg-modal: #0d1117;
+
+  --border-subtle: #30363d;
+  --border-default: #484f58;
+  --border-strong: #6e7681;
+
+  --text-primary: #ffffff;
+  --text-secondary: #c9d1d9;
+  --text-muted: #8b949e;
+  --text-inverse: #000000;
+
+  --accent-teal: #2ee6c5;
+  --accent-teal-hover: #56f0d4;
+  --accent-teal-soft: rgba(46, 230, 197, 0.2);
+  --accent-green: #4ae168;
+  --accent-green-hover: #67eb82;
+  --accent-green-soft: rgba(74, 225, 104, 0.2);
+  --accent-red: #ff6a69;
+  --accent-red-soft: rgba(255, 106, 105, 0.2);
+  --accent-amber: #ffbe3b;
+  --accent-amber-soft: rgba(255, 190, 59, 0.2);
+  --accent-blue: #79c0ff;
+  --accent-blue-soft: rgba(121, 192, 255, 0.2);
+  --accent-purple: #c5a3ff;
+  --accent-purple-soft: rgba(197, 163, 255, 0.2);
+
+  --diff-add-bg: rgba(74, 225, 104, 0.22);
+  --diff-add-gutter: rgba(74, 225, 104, 0.35);
+  --diff-add-text: #a5f7b4;
+  --diff-del-bg: rgba(255, 106, 105, 0.22);
+  --diff-del-gutter: rgba(255, 106, 105, 0.35);
+  --diff-del-text: #ffb4b4;
+  --diff-hunk-bg: rgba(121, 192, 255, 0.15);
+
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.85);
+  --xterm-bg: #000000;
+  --xterm-fg: #ffffff;
+  --xterm-cursor: #2ee6c5;
+}
+
+[data-theme="midnight"] {
+  --bg-app: #0f1320;
+  --bg-chrome: #161b2e;
+  --bg-toolbar: #131829;
+  --bg-sidebar: #0f1320;
+  --bg-canvas: #111626;
+  --bg-inspector: #101524;
+  --bg-elevated: #1d243b;
+  --bg-hover: #252e4a;
+  --bg-active: #2e3959;
+  --bg-input: #0b0f1a;
+  --bg-modal: #151b2e;
+
+  --border-subtle: #1f2740;
+  --border-default: #293352;
+  --border-strong: #3b4870;
+
+  --text-primary: #e6ecff;
+  --text-secondary: #8c99bf;
+  --text-muted: #5c678a;
+  --text-inverse: #090d16;
+
+  --accent-teal: #26c6da;
+  --accent-teal-hover: #4dd0e1;
+  --accent-teal-soft: rgba(38, 198, 218, 0.16);
+  --accent-green: #4cd964;
+  --accent-green-hover: #6ae07e;
+  --accent-green-soft: rgba(76, 217, 100, 0.16);
+  --accent-red: #ff6b6b;
+  --accent-red-soft: rgba(255, 107, 107, 0.16);
+  --accent-amber: #feca57;
+  --accent-amber-soft: rgba(254, 202, 87, 0.16);
+  --accent-blue: #54a0ff;
+  --accent-blue-soft: rgba(84, 160, 255, 0.16);
+  --accent-purple: #a87ffb;
+  --accent-purple-soft: rgba(168, 127, 251, 0.16);
+
+  --diff-add-bg: rgba(76, 217, 100, 0.16);
+  --diff-add-gutter: rgba(76, 217, 100, 0.28);
+  --diff-add-text: #8ef29e;
+  --diff-del-bg: rgba(255, 107, 107, 0.16);
+  --diff-del-gutter: rgba(255, 107, 107, 0.28);
+  --diff-del-text: #ffa6a6;
+  --diff-hunk-bg: rgba(84, 160, 255, 0.12);
+
+  --shadow-popover: 0 12px 32px rgba(5, 8, 18, 0.7);
+  --xterm-bg: #0a0d17;
+  --xterm-fg: #e6ecff;
+  --xterm-cursor: #26c6da;
+}

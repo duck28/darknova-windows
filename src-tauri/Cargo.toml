@@ -1,0 +1,32 @@
+[package]
+name = "openkraken"
+version = "0.1.0"
+description = "Free and open-source GitKraken alternative with full core and premium Git workflows"
+authors = ["OpenKraken Contributors"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "openkraken_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.2", features = [] }
+tauri-plugin-dialog = "2.2"
+tauri-plugin-opener = "2.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.43", features = ["full"] }
+dirs = "6.0"
+uuid = { version = "1.12", features = ["v4"] }
+portable-pty = "0.8"
+notify = "7.0"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2.0"
+
+[dev-dependencies]
+tempfile = "3.15"
