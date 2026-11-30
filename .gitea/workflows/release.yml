@@ -1,0 +1,191 @@
+name: Release Windows NSIS
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  release-windows-nsis:
+    runs-on: synology
+    timeout-minutes: 55
+    env:
+      CARGO_BUILD_JOBS: "1"
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_DEBUG: "false"
+      CARGO_PROFILE_RELEASE_INCREMENTAL: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      NODE_OPTIONS: "--max-old-space-size=1024"
+      XWIN_ARCH: "x86_64"
+      XWIN_ACCEPT_LICENSE: "yes"
+      XWIN_INCLUDE_DEBUG_LIBS: "false"
+      XWIN_INCLUDE_DEBUG_SYMBOLS: "false"
+      CARGO_XWIN_VERSION: "v0.24.2"
+    steps:
+      - name: Check out repository
+        uses: https://github.com/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Linux cross-compile and NSIS dependencies
+        run: |
+          set -eu
+          SUDO=""
+          if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+            SUDO="sudo"
+          fi
+          $SUDO apt-get update
+          $SUDO apt-get install -y --no-install-recommends \
+            nsis lld llvm clang curl ca-certificates build-essential python3
+          makensis -VERSION
+          lld-link --version
+          clang-cl --version
+          llvm-rc --version
+
+      - name: Install Rust toolchain and prebuilt cargo-xwin
+        run: |
+          set -eu
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+
+          TMPDIR="$(mktemp -d)"
+          trap 'rm -rf "$TMPDIR"' EXIT
+          XWIN_URL="https://github.com/rust-cross/cargo-xwin/releases/download/${CARGO_XWIN_VERSION}/cargo-xwin-${CARGO_XWIN_VERSION}.x86_64-unknown-linux-musl.tar.gz"
+          curl --fail --location --retry 3 -sS "$XWIN_URL" -o "$TMPDIR/cargo-xwin.tar.gz"
+          tar -xzf "$TMPDIR/cargo-xwin.tar.gz" -C "$TMPDIR"
+          BIN_PATH="$(find "$TMPDIR" -name cargo-xwin -type f | head -n 1)"
+          test -n "$BIN_PATH"
+          mkdir -p "$HOME/.cargo/bin"
+          install -m 0755 "$BIN_PATH" "$HOME/.cargo/bin/cargo-xwin"
+          cargo xwin --version
+
+      - name: Sync version from tag
+        run: |
+          set -eu
+          if echo "${GITHUB_REF}" | grep -q '^refs/tags/v'; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            echo "Syncing version to ${VERSION}"
+            python3 - "$VERSION" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+version = sys.argv[1]
+if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+    raise SystemExit(f"Tag must look like v1.2.3 (got v{version})")
+
+pkg_path = Path("package.json")
+pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+pkg["version"] = version
+pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+
+tauri_path = Path("src-tauri/tauri.conf.json")
+tauri = json.loads(tauri_path.read_text(encoding="utf-8"))
+tauri["version"] = version
+tauri_path.write_text(json.dumps(tauri, indent=2) + "\n", encoding="utf-8")
+
+cargo_path = Path("src-tauri/Cargo.toml")
+cargo_text = cargo_path.read_text(encoding="utf-8")
+updated = re.sub(
+    r'(^\[package\][\s\S]*?^version\s*=\s*)"[^"]*"',
+    rf'\1"{version}"',
+    cargo_text,
+    count=1,
+    flags=re.MULTILINE,
+)
+cargo_path.write_text(updated, encoding="utf-8")
+PY
+          fi
+
+      - name: Install frontend dependencies and run tests
+        run: |
+          set -eu
+          npm ci || (rm -rf node_modules && npm install --no-audit --no-fund)
+          npm test
+
+      - name: Cross-compile Windows NSIS installer
+        run: |
+          set -eu
+          npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
+
+      - name: Collect release artifacts and checksums
+        run: |
+          set -eu
+          mkdir -p release-assets
+          cp src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe release-assets/
+          (cd release-assets && sha256sum *-setup.exe > SHA256SUMS.txt)
+          ls -lh release-assets/
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Publish Gitea Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITEA_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          API_BASE="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}/releases"
+          TAG="${GITHUB_REF_NAME}"
+
+          RESP_FILE="$(mktemp)"
+          HTTP_CODE="$(curl -sS -o "$RESP_FILE" -w "%{http_code}" \
+            -H "Authorization: token ${GITEA_TOKEN}" \
+            "${API_BASE}/tags/${TAG}")"
+
+          if [ "$HTTP_CODE" = "404" ]; then
+            PAYLOAD="$(python3 -c '
+import json, sys
+tag = sys.argv[1]
+print(json.dumps({
+    "tag_name": tag,
+    "name": f"OpenKraken for Windows {tag}",
+    "body": (
+        f"Windows NSIS installer for OpenKraken {tag}.\n\n"
+        "- `OpenKraken_*_x64-setup.exe` — Windows x64 NSIS installer\n\n"
+        "The installer is unsigned, so Windows SmartScreen may prompt on first run.\n"
+        "Verify your download against `SHA256SUMS.txt` (`Get-FileHash <file>` in PowerShell)."
+    ),
+    "draft": False,
+    "prerelease": False
+}))
+' "$TAG")"
+            curl --fail-with-body -sS -X POST \
+              -H "Authorization: token ${GITEA_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" \
+              "$API_BASE" > "$RESP_FILE"
+          elif [ "$HTTP_CODE" != "200" ]; then
+            cat "$RESP_FILE" >&2
+            exit 1
+          fi
+
+          RELEASE_ID="$(python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])' < "$RESP_FILE")"
+          ASSETS_JSON="$(curl --fail-with-body -sS -H "Authorization: token ${GITEA_TOKEN}" "${API_BASE}/${RELEASE_ID}/assets")"
+
+          for FILE in release-assets/*; do
+            NAME="$(basename "$FILE")"
+            EXISTING_ID="$(python3 -c '
+import json, sys
+target = sys.argv[1]
+for item in json.load(sys.stdin):
+    if item.get("name") == target:
+        print(item["id"])
+        break
+' "$NAME" <<< "$ASSETS_JSON")"
+            if [ -n "$EXISTING_ID" ]; then
+              curl --fail-with-body -sS -X DELETE \
+                -H "Authorization: token ${GITEA_TOKEN}" \
+                "${API_BASE}/${RELEASE_ID}/assets/${EXISTING_ID}"
+            fi
+            curl --fail-with-body -sS -X POST \
+              -H "Authorization: token ${GITEA_TOKEN}" \
+              -F "attachment=@${FILE}" \
+              "${API_BASE}/${RELEASE_ID}/assets?name=${NAME}" > /dev/null
+            echo "Uploaded ${NAME}"
+          done
