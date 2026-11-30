@@ -38,6 +38,14 @@ jobs:
           $SUDO apt-get update
           $SUDO apt-get install -y --no-install-recommends \
             nsis lld llvm clang curl ca-certificates build-essential python3
+          for tool in clang clang++ clang-cl lld-link llvm-lib llvm-rc llvm-ar llvm-dlltool; do
+            if ! command -v "$tool" >/dev/null 2>&1; then
+              VER_BIN="$(command -v "${tool}-18" || ls -1 /usr/lib/llvm-*/bin/"${tool}" 2>/dev/null | head -n 1 || true)"
+              if [ -n "$VER_BIN" ]; then
+                $SUDO ln -sf "$VER_BIN" "/usr/local/bin/$tool"
+              fi
+            fi
+          done
           makensis -VERSION
           lld-link --version
           clang-cl --version
