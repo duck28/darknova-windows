@@ -144,44 +144,51 @@ export const WorkspacesView: React.FC = () => {
     >
       {/* Left Workspaces List */}
       <div
-        className="w-full max-h-44 border-b md:max-h-none md:w-60 lg:w-64 md:border-b-0 md:border-r p-3 flex flex-col gap-2 shrink-0"
+        className="@container w-full max-h-44 border-b md:max-h-none md:w-60 lg:w-64 md:border-b-0 md:border-r p-3 flex flex-col gap-2 shrink-0 min-w-0 overflow-x-hidden"
         style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="flex items-center justify-between gap-1">
-          <span className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--text-secondary)" }}>
-            <Layers size={14} style={{ color: "var(--accent-teal)" }} /> Workspaces
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span className="min-w-0 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--text-secondary)" }}>
+            <Layers size={14} className="shrink-0" style={{ color: "var(--accent-teal)" }} />
+            <span className="truncate">Workspaces</span>
           </span>
-          <div className="flex items-center gap-1">
+          {/* Labels only when the column is wide enough; icon-only (with tooltips) otherwise */}
+          <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => setOpenWorkspaceModalOpen(true)}
-              className="gk-btn px-2 py-1 text-xs"
+              className="gk-btn px-2 py-1 text-xs whitespace-nowrap"
               style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
-              title="Open folder & recursively discover Git repos"
+              title="Scan: open folder & recursively discover Git repos"
+              aria-label="Scan folder for repositories"
             >
-              <FolderSearch size={12} /> Scan
+              <FolderSearch size={12} className="shrink-0" />
+              <span className="hidden @[17.5rem]:inline">Scan</span>
             </button>
             <button
               onClick={() => setCreating(true)}
-              className="gk-btn px-2 py-1 text-xs"
+              className="gk-btn px-2 py-1 text-xs whitespace-nowrap"
               style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+              title="New workspace"
+              aria-label="New workspace"
             >
-              <Plus size={12} /> New
+              <Plus size={12} className="shrink-0" />
+              <span className="hidden @[17.5rem]:inline">New</span>
             </button>
           </div>
         </div>
 
         {creating && (
-          <form onSubmit={handleCreateWorkspace} className="flex gap-1">
+          <form onSubmit={handleCreateWorkspace} className="flex gap-1 min-w-0">
             <input
               autoFocus
               value={newWsName}
               onChange={(e) => setNewWsName(e.target.value)}
               placeholder="Workspace name..."
-              className="gk-input flex-1 text-xs py-1"
+              className="gk-input flex-1 min-w-0 text-xs py-1"
             />
             <button
               type="submit"
-              className="gk-btn px-2 text-xs"
+              className="gk-btn px-2 text-xs shrink-0"
               style={{ backgroundColor: "var(--accent-green)", color: "#fff" }}
             >
               Add
@@ -199,11 +206,12 @@ export const WorkspacesView: React.FC = () => {
                   ws.id === selectedId ? "var(--accent-teal-soft)" : "transparent",
                 color: ws.id === selectedId ? "var(--accent-teal)" : "var(--text-primary)",
               }}
-              className="group flex items-center justify-between px-2.5 py-2 rounded text-xs cursor-pointer hover:bg-white/5"
+              className="group flex items-center justify-between gap-2 px-2.5 py-2 rounded text-xs cursor-pointer hover:bg-white/5 min-w-0"
+              title={ws.name}
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="font-semibold truncate">{ws.name}</div>
-                <div className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                <div className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>
                   {ws.repoPaths.length} repo(s)
                 </div>
               </div>
@@ -219,7 +227,8 @@ export const WorkspacesView: React.FC = () => {
                     setSelectedId(next.workspaces[0]?.id || null);
                   }
                 }}
-                className="opacity-0 group-hover:opacity-75 hover:!opacity-100 cursor-pointer"
+                className="opacity-0 group-hover:opacity-75 hover:!opacity-100 cursor-pointer shrink-0"
+                title="Delete workspace"
               >
                 <Trash2 size={12} />
               </button>

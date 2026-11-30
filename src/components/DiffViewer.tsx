@@ -202,7 +202,7 @@ export const DiffViewer: React.FC = () => {
                 title={`${line.shortSha} · ${line.author} · ${line.summary}`}
               >
                 <span className="truncate">{line.author}</span>
-                <span style={{ color: "var(--accent-teal)" }}>{line.shortSha}</span>
+                <span className="shrink-0" style={{ color: "var(--accent-teal)" }}>{line.shortSha}</span>
               </div>
               <div
                 className="w-10 shrink-0 px-1.5 py-0.5 text-right select-none"

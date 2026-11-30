@@ -185,8 +185,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
             </div>
             <div>Date: {new Date(selectedCommit.authorTimestamp * 1000).toLocaleString()}</div>
             {selectedCommit.gpgStatus === "G" && (
-              <div className="flex items-center gap-1" style={{ color: "var(--accent-green)" }}>
-                <ShieldCheck size={12} /> Verified signature ({selectedCommit.gpgSigner || "GPG/SSH"})
+              <div className="flex items-center gap-1 min-w-0 break-words" style={{ color: "var(--accent-green)" }}>
+                <ShieldCheck size={12} className="shrink-0" /> Verified signature ({selectedCommit.gpgSigner || "GPG/SSH"})
               </div>
             )}
           </div>
@@ -272,14 +272,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
             borderColor: "var(--accent-amber)",
           }}
         >
-          <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: "var(--accent-amber)" }}>
-            <AlertTriangle size={14} />
-            <span className="capitalize">{status.operation.kind} in progress</span>
+          <div
+            className="flex items-center gap-1.5 text-xs font-semibold min-w-0"
+            style={{ color: "var(--accent-amber)" }}
+            title={status.operation.ontoOrHead ? `${status.operation.kind} in progress (${status.operation.ontoOrHead})` : undefined}
+          >
+            <AlertTriangle size={14} className="shrink-0" />
+            <span className="capitalize whitespace-nowrap">{status.operation.kind} in progress</span>
             {status.operation.ontoOrHead && (
-              <span className="mono">({status.operation.ontoOrHead})</span>
+              <span className="mono truncate min-w-0">({status.operation.ontoOrHead})</span>
             )}
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5 min-w-0">
             <button
               disabled={conflictedAll.length > 0}
               onClick={async () => {
@@ -321,18 +325,19 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       {conflictedAll.length > 0 && (
         <div className="border-b" style={{ borderColor: "var(--border-subtle)" }}>
           <div
-            className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-between"
+            className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-between min-w-0"
             style={{ color: "var(--accent-red)" }}
           >
-            <span>Conflicted Files ({conflictedAll.length})</span>
+            <span className="truncate">Conflicted Files ({conflictedAll.length})</span>
           </div>
           <div className="max-h-36 overflow-y-auto px-1.5 pb-1.5 flex flex-col gap-0.5">
             {conflictedAll.map((f) => (
               <div
                 key={f.path}
                 onClick={() => openConflictEditor(f.path)}
-                className="flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer hover:bg-white/5"
+                className="flex items-center justify-between gap-1 px-2 py-1 rounded text-xs cursor-pointer hover:bg-white/5 min-w-0"
                 style={{ backgroundColor: "var(--accent-red-soft)" }}
+                title={f.path}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {statusBadge("conflicted")}
@@ -483,15 +488,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       </div>
 
       {/* Commit Composer */}
-      <div className="p-3 flex flex-col gap-2 shrink-0" style={{ backgroundColor: "var(--bg-chrome)" }}>
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+      <div className="@container p-3 flex flex-col gap-2 shrink-0 min-w-0" style={{ backgroundColor: "var(--bg-chrome)" }}>
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span className="text-[11px] font-semibold uppercase tracking-wider truncate min-w-0" style={{ color: "var(--text-secondary)" }}>
             Commit Message
           </span>
           <button
             onClick={handleAiGenerate}
             disabled={aiLoading || !activeRepoPath}
-            className="gk-btn px-2 py-0.5 text-[11px]"
+            aria-label="AI Generate commit message"
+            className="gk-btn px-2 py-0.5 text-[11px] shrink-0 whitespace-nowrap"
             style={{
               backgroundColor: "var(--accent-purple-soft)",
               color: "var(--accent-purple)",
@@ -499,8 +505,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
             }}
             title="Generate commit message with configured AI (Ollama / OpenAI / Anthropic / Gemini)"
           >
-            <Sparkles size={11} className={aiLoading ? "animate-spin" : ""} />
-            <span>{aiLoading ? "Generating..." : "AI Generate"}</span>
+            <Sparkles size={11} className={`shrink-0 ${aiLoading ? "animate-spin" : ""}`} />
+            <span className="hidden @[13rem]:inline">{aiLoading ? "Generating..." : "AI Generate"}</span>
           </button>
         </div>
 
@@ -537,7 +543,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
           className="gk-input w-full text-xs resize-none"
         />
 
-        <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
@@ -559,17 +565,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
         <button
           disabled={committing || (!stagedAll.length && !amend) || !summary.trim()}
           onClick={handleCommit}
-          className="gk-btn w-full py-2 font-semibold text-xs"
+          className="gk-btn w-full min-w-0 px-2 py-2 font-semibold text-xs"
           style={{
             backgroundColor: "var(--accent-green)",
             color: "#ffffff",
           }}
+          title={amend ? `Amend commit on ${status?.headBranch || "HEAD"}` : undefined}
         >
-          {committing
-            ? "Committing..."
-            : amend
-            ? `Amend commit on ${status?.headBranch || "HEAD"}`
-            : `Commit changes to ${stagedAll.length} file(s)`}
+          <span className="truncate">
+            {committing
+              ? "Committing..."
+              : amend
+              ? `Amend commit on ${status?.headBranch || "HEAD"}`
+              : `Commit changes to ${stagedAll.length} file(s)`}
+          </span>
         </button>
       </div>
     </aside>
