@@ -3,6 +3,7 @@ import {
   Check,
   Cpu,
   GitBranch,
+  ImagePlus,
   KeyRound,
   Palette,
   Plus,
@@ -14,6 +15,7 @@ import {
 import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
 import type { AiConfig, ForgeAccount, ProfileConfig, ThemeName } from "../types/git";
+import { PROFILE_COLORS, ProfileAvatar, SEA_CREATURES } from "./ProfileAvatar";
 
 const AI_PRESETS: Record<
   AiConfig["provider"],
@@ -83,11 +85,14 @@ export const SettingsModal: React.FC = () => {
   };
 
   const addProfile = async () => {
-    const colors = ["#1fb59b", "#a87ffb", "#ff9f43", "#54a0ff", "#4cd964", "#f368e0"];
+    const idx = config.profiles.length;
     const p: ProfileConfig = {
       id: `prof-${Date.now()}`,
-      name: `Profile ${config.profiles.length + 1}`,
-      avatarColor: colors[config.profiles.length % colors.length],
+      name: `Profile ${idx + 1}`,
+      avatarColor: PROFILE_COLORS[idx % PROFILE_COLORS.length],
+      avatarType: "creature",
+      avatarCreature: SEA_CREATURES[idx % SEA_CREATURES.length].id,
+      avatarPhoto: "",
       gitName: "",
       gitEmail: "",
       sshKeyPath: "",
@@ -222,13 +227,183 @@ export const SettingsModal: React.FC = () => {
                           p.id === activeProfile.id ? "var(--accent-teal)" : "var(--border-default)",
                       }}
                     >
-                      <span
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: p.avatarColor }}
-                      />
+                      <ProfileAvatar profile={p} size={16} />
                       {p.name}
                     </button>
                   ))}
+                </div>
+
+                {/* Avatar & Color Picker */}
+                <div
+                  className="p-3 rounded-md border flex flex-col gap-3"
+                  style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
+                >
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-3">
+                      <ProfileAvatar profile={activeProfile} size={44} />
+                      <div>
+                        <div className="text-xs font-semibold">Profile Avatar</div>
+                        <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                          Choose a minimalist sea creature, upload a custom photo, or use initials.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          { id: "creature" as const, label: "Sea Creatures" },
+                          { id: "photo" as const, label: "Custom Photo" },
+                          { id: "initials" as const, label: "Initials" },
+                        ] as const
+                      ).map((mode) => {
+                        const isSel = (activeProfile.avatarType || "creature") === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() =>
+                              updateProfile({ ...activeProfile, avatarType: mode.id })
+                            }
+                            className="gk-btn px-2.5 py-1 text-[11px]"
+                            style={{
+                              backgroundColor: isSel
+                                ? "var(--accent-teal-soft)"
+                                : "var(--bg-elevated)",
+                              borderColor: isSel
+                                ? "var(--accent-teal)"
+                                : "var(--border-default)",
+                              color: isSel ? "var(--accent-teal)" : "var(--text-primary)",
+                            }}
+                          >
+                            {mode.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Accent Color Swatches */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                      Badge Color:
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {PROFILE_COLORS.map((col) => {
+                        const selected = activeProfile.avatarColor === col;
+                        return (
+                          <button
+                            key={col}
+                            type="button"
+                            onClick={() => updateProfile({ ...activeProfile, avatarColor: col })}
+                            className="w-5 h-5 rounded-full cursor-pointer border-2 transition-transform hover:scale-110"
+                            style={{
+                              backgroundColor: col,
+                              borderColor: selected ? "#ffffff" : "transparent",
+                            }}
+                            title={col}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Sea Creature Grid */}
+                  {(activeProfile.avatarType || "creature") === "creature" && (
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                      {SEA_CREATURES.map((creature) => {
+                        const isSel =
+                          (activeProfile.avatarCreature || "kraken") === creature.id;
+                        return (
+                          <button
+                            key={creature.id}
+                            type="button"
+                            onClick={() =>
+                              updateProfile({
+                                ...activeProfile,
+                                avatarType: "creature",
+                                avatarCreature: creature.id,
+                              })
+                            }
+                            className="p-1.5 rounded border flex flex-col items-center gap-1 cursor-pointer hover:bg-white/5"
+                            style={{
+                              backgroundColor: isSel
+                                ? "var(--accent-teal-soft)"
+                                : "var(--bg-elevated)",
+                              borderColor: isSel
+                                ? "var(--accent-teal)"
+                                : "var(--border-default)",
+                            }}
+                            title={creature.label}
+                          >
+                            <span
+                              className="w-7 h-7 rounded-full flex items-center justify-center"
+                              style={{ backgroundColor: activeProfile.avatarColor }}
+                            >
+                              {creature.renderSvg(22)}
+                            </span>
+                            <span className="text-[10px] truncate w-full text-center">
+                              {creature.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Photo Upload Controls */}
+                  {activeProfile.avatarType === "photo" && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const file = await api.pickImageFile("Choose Profile Avatar Image");
+                          if (!file) return;
+                          try {
+                            const dataUrl = await api.importProfileAvatarPhoto(file);
+                            await updateProfile({
+                              ...activeProfile,
+                              avatarType: "photo",
+                              avatarPhoto: dataUrl,
+                            });
+                            addToast("success", "Uploaded profile photo");
+                          } catch (err) {
+                            addToast("error", String(err));
+                          }
+                        }}
+                        className="gk-btn px-3 py-1.5 text-xs"
+                        style={{
+                          backgroundColor: "var(--accent-teal)",
+                          color: "var(--text-inverse)",
+                        }}
+                      >
+                        <ImagePlus size={13} /> Upload Photo...
+                      </button>
+                      {activeProfile.avatarPhoto && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateProfile({
+                              ...activeProfile,
+                              avatarPhoto: "",
+                              avatarType: "creature",
+                            })
+                          }
+                          className="gk-btn px-2.5 py-1.5 text-xs"
+                          style={{
+                            backgroundColor: "var(--bg-elevated)",
+                            borderColor: "var(--border-default)",
+                            color: "var(--accent-red)",
+                          }}
+                        >
+                          Remove Photo
+                        </button>
+                      )}
+                      <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                        Supports PNG, JPG, WebP, GIF, SVG (up to 5 MB)
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">

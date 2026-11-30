@@ -21,6 +21,9 @@ const DEFAULT_CONFIG: AppConfig = {
       id: "default",
       name: "Default Profile",
       avatarColor: "#1fb59b",
+      avatarType: "creature",
+      avatarCreature: "kraken",
+      avatarPhoto: "",
       gitName: "",
       gitEmail: "",
       sshKeyPath: "",
@@ -55,6 +58,8 @@ interface AppStoreState {
   commandPaletteOpen: boolean;
   patchModalOpen: boolean;
   patchModalInitialMode: "create" | "apply";
+  openWorkspaceModalOpen: boolean;
+  selectedWorkspaceId: string | null;
   toasts: ToastMessage[];
 
   initApp: () => Promise<void>;
@@ -68,6 +73,8 @@ interface AppStoreState {
   setSettingsOpen: (open: boolean, tab?: "profiles" | "forges" | "ai" | "appearance") => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setPatchModalOpen: (open: boolean, mode?: "create" | "apply") => void;
+  setOpenWorkspaceModalOpen: (open: boolean) => void;
+  setSelectedWorkspaceId: (id: string | null) => void;
   addToast: (kind: "info" | "success" | "error", text: string) => void;
   removeToast: (id: string) => void;
 }
@@ -83,6 +90,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   commandPaletteOpen: false,
   patchModalOpen: false,
   patchModalInitialMode: "create",
+  openWorkspaceModalOpen: false,
+  selectedWorkspaceId: null,
   toasts: [],
 
   initApp: async () => {
@@ -171,6 +180,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       patchModalOpen: open,
       patchModalInitialMode: mode ?? s.patchModalInitialMode,
     })),
+  setOpenWorkspaceModalOpen: (open) => set({ openWorkspaceModalOpen: open }),
+  setSelectedWorkspaceId: (id) => set({ selectedWorkspaceId: id }),
 
   addToast: (kind, text) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

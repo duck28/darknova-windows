@@ -273,18 +273,42 @@ pub struct UndoStateInfo {
     pub redo_label: Option<String>,
 }
 
+fn default_avatar_type() -> String {
+    "creature".to_string()
+}
+
+fn default_avatar_creature() -> String {
+    "kraken".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileConfig {
     pub id: String,
     pub name: String,
     pub avatar_color: String,
+    #[serde(default = "default_avatar_type")]
+    pub avatar_type: String, // "creature" | "photo" | "initials"
+    #[serde(default = "default_avatar_creature")]
+    pub avatar_creature: String,
+    #[serde(default)]
+    pub avatar_photo: String,
     pub git_name: String,
     pub git_email: String,
     pub ssh_key_path: String,
     pub gpg_key_id: String,
     pub sign_commits: bool,
     pub default_theme: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscoveredRepo {
+    pub path: String,
+    pub relative_path: String,
+    pub name: String,
+    pub branch: Option<String>,
+    pub dirty_count: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

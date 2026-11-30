@@ -10,6 +10,7 @@ import type {
   CommitFileChange,
   CommitInfo,
   ConflictFileData,
+  DiscoveredRepo,
   FileDiff,
   ForgeIssue,
   ForgePullRequest,
@@ -40,6 +41,13 @@ export const api = {
     open({ directory: true, multiple: false, title }) as Promise<string | null>,
   pickFile: (title = "Select File") =>
     open({ directory: false, multiple: false, title }) as Promise<string | null>,
+  pickImageFile: (title = "Select Profile Avatar Image") =>
+    open({
+      directory: false,
+      multiple: false,
+      title,
+      filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg"] }],
+    }) as Promise<string | null>,
   saveFileDialog: (title = "Save File", defaultPath?: string) =>
     save({ title, defaultPath }),
   openExternalUrl: (url: string) => openUrl(url),
@@ -256,6 +264,10 @@ export const api = {
     invoke<string>("checkout_pull_request", { repoPath, prNumber, sourceBranch }),
   getWorkspaceSummaries: (repoPaths: string[]) =>
     invoke<WorkspaceRepoSummary[]>("get_workspace_summaries", { repoPaths }),
+  discoverGitRepos: (rootPath: string, maxDepth = 5) =>
+    invoke<DiscoveredRepo[]>("discover_git_repos", { rootPath, maxDepth }),
+  importProfileAvatarPhoto: (filePath: string) =>
+    invoke<string>("import_profile_avatar_photo", { filePath }),
   getLaunchpadSummary: (repoPaths: string[]) =>
     invoke<LaunchpadData>("get_launchpad_summary", { repoPaths }),
   generateCommitMessage: (repoPath: string) =>

@@ -4,14 +4,16 @@ import {
   FolderGit2,
   FolderOpen,
   FolderPlus,
+  FolderSearch,
   Rocket,
   Sparkles,
 } from "lucide-react";
 import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
+import { OpenKrakenLogo } from "./OpenKrakenLogo";
 
 export const NewTabView: React.FC = () => {
-  const { config, openRepoTab, setMainView, addToast } = useAppStore();
+  const { config, openRepoTab, setMainView, setOpenWorkspaceModalOpen, addToast } = useAppStore();
   const [mode, setMode] = useState<"menu" | "clone" | "init">("menu");
   const [cloneUrl, setCloneUrl] = useState("");
   const [destDir, setDestDir] = useState("");
@@ -66,13 +68,8 @@ export const NewTabView: React.FC = () => {
       <div className="max-w-4xl w-full flex flex-col gap-6">
         {/* Hero */}
         <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-lg"
-              style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
-            >
-              OK
-            </div>
+          <div className="flex items-center gap-3.5">
+            <OpenKrakenLogo size={48} />
             <div>
               <h1 className="text-xl font-bold tracking-tight">OpenKraken</h1>
               <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
@@ -90,7 +87,7 @@ export const NewTabView: React.FC = () => {
         </div>
 
         {/* Action Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <button
             onClick={handleOpenFolder}
             className="p-4 rounded-lg border text-left hover:border-teal-500/70 transition-colors cursor-pointer flex flex-col gap-2"
@@ -100,6 +97,18 @@ export const NewTabView: React.FC = () => {
             <div className="font-semibold text-sm">Open a Repo</div>
             <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
               Browse for an existing local Git repository folder.
+            </div>
+          </button>
+
+          <button
+            onClick={() => setOpenWorkspaceModalOpen(true)}
+            className="p-4 rounded-lg border text-left hover:border-teal-500/70 transition-colors cursor-pointer flex flex-col gap-2"
+            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+          >
+            <FolderSearch size={20} style={{ color: "var(--accent-blue)" }} />
+            <div className="font-semibold text-sm">Open Workspace</div>
+            <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
+              Recursively discover all Git repositories inside a directory tree.
             </div>
           </button>
 

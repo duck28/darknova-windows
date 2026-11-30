@@ -225,12 +225,23 @@ export interface ProfileConfig {
   id: string;
   name: string;
   avatarColor: string;
+  avatarType?: "creature" | "photo" | "initials";
+  avatarCreature?: string;
+  avatarPhoto?: string;
   gitName: string;
   gitEmail: string;
   sshKeyPath: string;
   gpgKeyId: string;
   signCommits: boolean;
   defaultTheme: string;
+}
+
+export interface DiscoveredRepo {
+  path: string;
+  relativePath: string;
+  name: string;
+  branch?: string | null;
+  dirtyCount: number;
 }
 
 export interface WorkspaceConfig {

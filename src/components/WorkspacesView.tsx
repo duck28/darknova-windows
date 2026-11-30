@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   ArrowDownToLine,
   FolderPlus,
+  FolderSearch,
   GitBranch,
   Layers,
   Plus,
@@ -13,14 +14,33 @@ import { useAppStore } from "../store/useAppStore";
 import type { WorkspaceConfig, WorkspaceRepoSummary } from "../types/git";
 
 export const WorkspacesView: React.FC = () => {
-  const { config, saveConfig, openRepoTab, addToast } = useAppStore();
+  const {
+    config,
+    saveConfig,
+    openRepoTab,
+    setOpenWorkspaceModalOpen,
+    selectedWorkspaceId,
+    setSelectedWorkspaceId,
+    addToast,
+  } = useAppStore();
   const [selectedId, setSelectedId] = useState<string | null>(
-    config.workspaces[0]?.id || null
+    selectedWorkspaceId || config.workspaces[0]?.id || null
   );
   const [summaries, setSummaries] = useState<WorkspaceRepoSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [newWsName, setNewWsName] = useState("");
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (selectedWorkspaceId) {
+      setSelectedId(selectedWorkspaceId);
+    }
+  }, [selectedWorkspaceId]);
+
+  const selectWs = (id: string | null) => {
+    setSelectedId(id);
+    setSelectedWorkspaceId(id);
+  };
 
   const selectedWs = config.workspaces.find((w) => w.id === selectedId) || null;
 
@@ -127,17 +147,27 @@ export const WorkspacesView: React.FC = () => {
         className="w-64 border-r p-3 flex flex-col gap-2 shrink-0"
         style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-1">
           <span className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--text-secondary)" }}>
             <Layers size={14} style={{ color: "var(--accent-teal)" }} /> Workspaces
           </span>
-          <button
-            onClick={() => setCreating(true)}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
-          >
-            <Plus size={12} /> New
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setOpenWorkspaceModalOpen(true)}
+              className="gk-btn px-2 py-1 text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+              title="Open folder & recursively discover Git repos"
+            >
+              <FolderSearch size={12} /> Scan
+            </button>
+            <button
+              onClick={() => setCreating(true)}
+              className="gk-btn px-2 py-1 text-xs"
+              style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+            >
+              <Plus size={12} /> New
+            </button>
+          </div>
         </div>
 
         {creating && (
@@ -163,7 +193,7 @@ export const WorkspacesView: React.FC = () => {
           {config.workspaces.map((ws) => (
             <div
               key={ws.id}
-              onClick={() => setSelectedId(ws.id)}
+              onClick={() => selectWs(ws.id)}
               style={{
                 backgroundColor:
                   ws.id === selectedId ? "var(--accent-teal-soft)" : "transparent",

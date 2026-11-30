@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="g" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2ee6c5" />
+      <stop offset="52%" stop-color="#1fb59b" />
+      <stop offset="100%" stop-color="#148f79" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#1fb59b" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#1fb59b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#141923" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#glow)" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#2a3646" stroke-width="1" />
+  <path d="M17.5 28C17.5 18.8 23.9 12 32 12C40.1 12 46.5 18.8 46.5 28C46.5 32.5 44.1 35.6 40.6 36.8C38 37.7 35.2 38 32 38C28.8 38 26 37.7 23.4 36.8C19.9 35.6 17.5 32.5 17.5 28Z" fill="url(#g)" />
+  <circle cx="26" cy="26.5" r="2.7" fill="#141923" />
+  <circle cx="38" cy="26.5" r="2.7" fill="#141923" />
+  <path d="M21.5 34.5C18 39 14 42.2 14 47.2M42.5 34.5C46 39 50 42.2 50 47.2" stroke="#26c6da" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M27.5 36.5C27.5 41.5 24.5 44.5 24.5 50.5M36.5 36.5C36.5 41.5 39.5 44.5 39.5 50.5" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M32 37V43.5" stroke="#2ee6c5" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+  <circle cx="14" cy="47.2" r="3.6" fill="#141923" stroke="#26c6da" stroke-width="2.4" />
+  <circle cx="50" cy="47.2" r="3.6" fill="#141923" stroke="#26c6da" stroke-width="2.4" />
+  <circle cx="24.5" cy="50.5" r="3.4" fill="#141923" stroke="#2ee6c5" stroke-width="2.4" />
+  <circle cx="39.5" cy="50.5" r="3.4" fill="#141923" stroke="#2ee6c5" stroke-width="2.4" />
+  <circle cx="32" cy="44" r="2.6" fill="#2ee6c5" />
+</svg>

@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useAppStore } from "../store/useAppStore";
 import { useRepoStore } from "../store/useRepoStore";
+import { OpenKrakenLogo } from "./OpenKrakenLogo";
+import { ProfileAvatar } from "./ProfileAvatar";
 
 export const TabBar: React.FC = () => {
   const {
@@ -56,16 +58,11 @@ export const TabBar: React.FC = () => {
     >
       {/* OpenKraken Brand Emblem */}
       <div
-        className="flex items-center gap-1.5 px-2 py-1 rounded mr-1 cursor-pointer"
+        className="flex items-center gap-1.5 px-1.5 py-1 rounded mr-1 cursor-pointer hover:bg-white/5"
         onClick={() => setMainView("new-tab")}
         title="OpenKraken Home / New Tab"
       >
-        <div
-          className="w-5 h-5 rounded flex items-center justify-center font-bold text-xs"
-          style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
-        >
-          OK
-        </div>
+        <OpenKrakenLogo size={22} />
         <span className="font-semibold text-xs tracking-tight hidden sm:inline">
           OpenKraken
         </span>
@@ -192,15 +189,7 @@ export const TabBar: React.FC = () => {
           }}
           title="Switch Git Profile (Author / SSH / GPG)"
         >
-          <span
-            className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
-            style={{
-              backgroundColor: activeProfile?.avatarColor || "var(--accent-teal)",
-              color: "#fff",
-            }}
-          >
-            {(activeProfile?.name || "P").charAt(0).toUpperCase()}
-          </span>
+          <ProfileAvatar profile={activeProfile} size={18} />
           <span className="max-w-[90px] truncate">{activeProfile?.name || "Profile"}</span>
         </button>
 
@@ -226,12 +215,7 @@ export const TabBar: React.FC = () => {
                     p.id === activeProfile?.id ? "var(--accent-teal-soft)" : "transparent",
                 }}
               >
-                <span
-                  className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
-                  style={{ backgroundColor: p.avatarColor, color: "#fff" }}
-                >
-                  {p.name.charAt(0).toUpperCase()}
-                </span>
+                <ProfileAvatar profile={p} size={20} />
                 <div className="flex-1 min-w-0">
                   <div className="truncate font-medium">{p.name}</div>
                   {p.gitEmail && (

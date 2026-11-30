@@ -9,6 +9,7 @@ import { LaunchpadView } from "./components/LaunchpadView";
 import { LeftSidebar } from "./components/LeftSidebar";
 import { MergeConflictEditor } from "./components/MergeConflictEditor";
 import { NewTabView } from "./components/NewTabView";
+import { OpenWorkspaceModal } from "./components/OpenWorkspaceModal";
 import { PatchModal } from "./components/PatchModal";
 import { RightInspector } from "./components/RightInspector";
 import { SettingsModal } from "./components/SettingsModal";
@@ -19,7 +20,54 @@ import { WorkspacesView } from "./components/WorkspacesView";
 import { useAppStore } from "./store/useAppStore";
 import { useRepoStore } from "./store/useRepoStore";
 
-export const App: React.FC = () => {
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div
+          className="w-full h-full flex flex-col items-center justify-center p-8 gap-3 text-center"
+          style={{ backgroundColor: "var(--bg-app)", color: "var(--text-primary)" }}
+        >
+          <div className="text-base font-semibold" style={{ color: "var(--accent-red)" }}>
+            OpenKraken encountered a UI error
+          </div>
+          <pre
+            className="text-xs mono p-3 rounded border max-w-xl overflow-auto selectable"
+            style={{
+              backgroundColor: "var(--bg-modal)",
+              borderColor: "var(--border-default)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            {this.state.error.message}
+          </pre>
+          <button
+            onClick={() => this.setState({ error: null })}
+            className="gk-btn px-4 py-1.5 text-xs"
+            style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+          >
+            Recover View
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const AppShell: React.FC = () => {
   const {
     loaded,
     mainView,
@@ -185,6 +233,7 @@ export const App: React.FC = () => {
       {/* Modals & Overlays */}
       <ActionDialogs modal={actionModal} onClose={() => setActionModal(null)} />
       <SettingsModal />
+      <OpenWorkspaceModal />
       <PatchModal />
       <CommandPalette />
 
@@ -214,5 +263,11 @@ export const App: React.FC = () => {
     </div>
   );
 };
+
+export const App: React.FC = () => (
+  <ErrorBoundary>
+    <AppShell />
+  </ErrorBoundary>
+);
 
 export default App;

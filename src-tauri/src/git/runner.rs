@@ -1,4 +1,4 @@
-use crate::models::ProfileConfig;
+use crate::models::{DiscoveredRepo, ProfileConfig};
 use std::collections::HashMap;
 use std::path::Path;
 use std::process::Stdio;
@@ -183,4 +183,123 @@ pub async fn clone_repo(
             format!("Clone failed with code {}", out.exit_code)
         })
     }
+}
+
+const SKIP_DIRS: &[&str] = &[
+    "node_modules",
+    "target",
+    "dist",
+    "build",
+    ".git",
+    ".hg",
+    ".svn",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "vendor",
+    ".next",
+    ".nuxt",
+    ".cache",
+    "out",
+    "obj",
+    "$recycle.bin",
+    "system volume information",
+];
+
+fn walk_git_dirs(
+    root: &Path,
+    dir: &Path,
+    depth: usize,
+    max_depth: usize,
+    found: &mut Vec<(String, String)>,
+) {
+    if found.len() >= 200 {
+        return;
+    }
+
+    if dir.join(".git").exists() {
+        let abs = dir.to_string_lossy().replace('\\', "/");
+        let rel = dir
+            .strip_prefix(root)
+            .ok()
+            .map(|p| p.to_string_lossy().replace('\\', "/"))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| {
+                dir.file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_else(|| abs.clone())
+            });
+        found.push((abs, rel));
+        return;
+    }
+
+    if depth >= max_depth {
+        return;
+    }
+
+    let entries = match std::fs::read_dir(dir) {
+        Ok(rd) => rd,
+        Err(_) => return,
+    };
+
+    let mut subdirs = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let file_type = match entry.file_type() {
+            Ok(ft) => ft,
+            Err(_) => continue,
+        };
+        if !file_type.is_dir() || file_type.is_symlink() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_lowercase();
+        if SKIP_DIRS.contains(&name.as_str()) {
+            continue;
+        }
+        subdirs.push(path);
+    }
+    subdirs.sort();
+
+    for sub in subdirs {
+        if found.len() >= 200 {
+            break;
+        }
+        walk_git_dirs(root, &sub, depth + 1, max_depth, found);
+    }
+}
+
+pub async fn discover_git_repos(
+    root_path: &str,
+    max_depth: usize,
+) -> Result<Vec<DiscoveredRepo>, String> {
+    let root = Path::new(root_path);
+    if !root.exists() || !root.is_dir() {
+        return Err(format!("Directory does not exist: {}", root_path));
+    }
+
+    let clamped_depth = max_depth.clamp(1, 10);
+    let root_canon = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    let root_clean = root_canon.clone();
+
+    let candidates = tokio::task::spawn_blocking(move || {
+        let mut found = Vec::new();
+        walk_git_dirs(&root_clean, &root_clean, 0, clamped_depth, &mut found);
+        found
+    })
+    .await
+    .map_err(|e| format!("Failed scanning directory: {}", e))?;
+
+    let mut results = Vec::with_capacity(candidates.len());
+    for (abs_path, rel_path) in candidates {
+        let summary = crate::integrations::forge::summarize_repo_for_workspace(&abs_path).await;
+        results.push(DiscoveredRepo {
+            path: abs_path,
+            relative_path: rel_path,
+            name: summary.name,
+            branch: summary.branch,
+            dirty_count: summary.dirty_count,
+        });
+    }
+    results.sort_by(|a, b| a.relative_path.to_lowercase().cmp(&b.relative_path.to_lowercase()));
+    Ok(results)
 }

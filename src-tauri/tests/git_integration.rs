@@ -316,3 +316,30 @@ async fn test_interactive_rebase_cli_helper_and_todo() {
         assert_eq!(after[0].subject, "combined commit");
     }
 }
+
+#[tokio::test]
+async fn test_discover_git_repos_recursive() {
+    let root = TempDir::new().unwrap();
+    let r1 = root.path().join("alpha");
+    let r2 = root.path().join("group").join("beta");
+    let ignored = root.path().join("node_modules").join("skip-repo");
+
+    runner::init_repo(&r1.to_string_lossy(), Some("main"))
+        .await
+        .unwrap();
+    runner::init_repo(&r2.to_string_lossy(), Some("develop"))
+        .await
+        .unwrap();
+    runner::init_repo(&ignored.to_string_lossy(), Some("main"))
+        .await
+        .unwrap();
+    std::fs::create_dir_all(root.path().join("plain-folder")).unwrap();
+
+    let found = runner::discover_git_repos(&root.path().to_string_lossy(), 5)
+        .await
+        .unwrap();
+    let names: Vec<String> = found.iter().map(|r| r.name.clone()).collect();
+    assert_eq!(names, vec!["alpha", "beta"]);
+    assert_eq!(found[0].relative_path, "alpha");
+    assert_eq!(found[1].relative_path, "group/beta");
+}

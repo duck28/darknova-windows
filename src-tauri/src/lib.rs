@@ -813,6 +813,42 @@ async fn get_workspace_summaries(
 }
 
 #[tauri::command]
+async fn discover_git_repos(
+    root_path: String,
+    max_depth: Option<usize>,
+) -> Result<Vec<DiscoveredRepo>, String> {
+    git::runner::discover_git_repos(&root_path, max_depth.unwrap_or(5)).await
+}
+
+#[tauri::command]
+fn import_profile_avatar_photo(file_path: String) -> Result<String, String> {
+    use base64::Engine;
+    let p = std::path::Path::new(&file_path);
+    if !p.exists() || !p.is_file() {
+        return Err("Selected image file does not exist".to_string());
+    }
+    let bytes = std::fs::read(p).map_err(|e| format!("Failed to read image: {}", e))?;
+    if bytes.len() > 5 * 1024 * 1024 {
+        return Err("Image file exceeds 5 MB limit".to_string());
+    }
+    let ext = p
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+    let mime = match ext.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        "gif" => "image/gif",
+        "svg" => "image/svg+xml",
+        _ => return Err("Unsupported image format (use PNG, JPG, WebP, GIF, or SVG)".to_string()),
+    };
+    let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+    Ok(format!("data:{};base64,{}", mime, encoded))
+}
+
+#[tauri::command]
 async fn get_launchpad_summary(
     state: State<'_, AppState>,
     repo_paths: Vec<String>,
@@ -980,6 +1016,8 @@ pub fn run() {
             create_pull_request,
             checkout_pull_request,
             get_workspace_summaries,
+            discover_git_repos,
+            import_profile_avatar_photo,
             get_launchpad_summary,
             generate_commit_message,
             test_ai_connection,
