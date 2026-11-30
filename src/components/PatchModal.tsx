@@ -34,6 +34,15 @@ export const PatchModal: React.FC = () => {
   }, [patchModalOpen, patchModalInitialMode]);
 
   useEffect(() => {
+    if (!patchModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPatchModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [patchModalOpen, setPatchModalOpen]);
+
+  useEffect(() => {
     if (!patchModalOpen || !activeRepoPath || tab !== "create") return;
     const sha = source === "commit" ? selectedCommit?.sha : undefined;
     if (source === "commit" && !sha) return;
@@ -121,9 +130,13 @@ export const PatchModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"
+      onClick={() => setPatchModalOpen(false)}
+    >
       <div
-        className="w-[740px] max-w-[92vw] h-[580px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        className="ok-animate-in w-[740px] max-w-[94vw] h-[580px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
         style={{
           backgroundColor: "var(--bg-modal)",
           borderColor: "var(--border-default)",
@@ -131,12 +144,12 @@ export const PatchModal: React.FC = () => {
         }}
       >
         <div
-          className="px-4 py-3 border-b flex items-center justify-between"
+          className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2"
           style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold">Patch Sharing & Application</h3>
-            <div className="flex gap-1 ml-3">
+            <div className="flex gap-1 sm:ml-2">
               <button
                 onClick={() => setTab("create")}
                 className="gk-btn px-2.5 py-1 text-xs"
@@ -256,8 +269,8 @@ export const PatchModal: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="flex-1 p-4 flex flex-col gap-3 overflow-hidden">
-            <div className="flex items-center gap-2">
+          <div className="flex-1 p-4 flex flex-col gap-3 overflow-hidden min-h-0">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={handleImportFile}
                 className="gk-btn px-3 py-1.5 text-xs shrink-0"
@@ -265,7 +278,7 @@ export const PatchModal: React.FC = () => {
               >
                 <FileUp size={13} /> Load .patch File
               </button>
-              <div className="flex-1 flex gap-1.5">
+              <div className="flex-1 min-w-[200px] flex gap-1.5">
                 <input
                   value={fetchUrl}
                   onChange={(e) => setFetchUrl(e.target.value)}
@@ -290,7 +303,7 @@ export const PatchModal: React.FC = () => {
               className="flex-1 gk-input mono text-xs resize-none selectable"
             />
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-xs cursor-pointer">
                 <input type="checkbox" checked={threeWay} onChange={(e) => setThreeWay(e.target.checked)} />
                 <span>Use 3-way fallback merge (--3way) if context differs</span>

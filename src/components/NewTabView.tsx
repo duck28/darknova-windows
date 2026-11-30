@@ -62,10 +62,10 @@ export const NewTabView: React.FC = () => {
 
   return (
     <div
-      className="flex-1 h-full overflow-y-auto p-8 flex items-center justify-center"
+      className="flex-1 h-full overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
-      <div className="max-w-4xl w-full flex flex-col gap-6">
+      <div className="max-w-4xl w-full my-auto mx-auto flex flex-col gap-6">
         {/* Hero */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3.5">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
   Columns2,
@@ -30,13 +30,27 @@ export const DiffViewer: React.FC = () => {
     refreshCore,
   } = useRepoStore();
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [paneWidth, setPaneWidth] = useState(760);
   const [splitMode, setSplitMode] = useState(config.diffMode === "split");
   const [selectedLinesByHunk, setSelectedLinesByHunk] = useState<Record<number, number[]>>({});
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const sync = () => setPaneWidth(el.clientWidth || 760);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   if (!diffTarget) return null;
 
   const canStageLines = diffTarget.mode === "unstaged" || diffTarget.mode === "staged";
   const isUnstaged = diffTarget.mode === "unstaged";
+  const compactHeader = paneWidth < 560;
+  const effectiveSplit = splitMode && paneWidth >= 620;
 
   const toggleLineSelection = (hunkIndex: number, lineIdx: number) => {
     setSelectedLinesByHunk((prev) => {
@@ -72,27 +86,30 @@ export const DiffViewer: React.FC = () => {
 
   return (
     <div
-      className="flex-1 h-full flex flex-col overflow-hidden"
+      ref={rootRef}
+      className="flex-1 h-full flex flex-col overflow-hidden min-w-0"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       {/* Top Diff Header */}
       <div
-        className="h-10 px-3 border-b flex items-center justify-between gap-2 shrink-0"
+        className="min-h-10 py-1.5 px-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
         style={{
           backgroundColor: "var(--bg-chrome)",
           borderColor: "var(--border-subtle)",
         }}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="mono text-xs font-semibold truncate">{diffTarget.filePath}</span>
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <span className="mono text-xs font-semibold truncate" title={diffTarget.filePath}>
+            {diffTarget.filePath}
+          </span>
           <span
-            className="px-1.5 py-0.5 rounded text-[10px] uppercase font-semibold"
+            className="px-1.5 py-0.5 rounded text-[10px] uppercase font-semibold shrink-0"
             style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-teal)" }}
           >
             {centerMode === "blame"
               ? "Blame"
               : centerMode === "history"
-              ? "File History"
+              ? "History"
               : diffTarget.mode}
           </span>
         </div>
@@ -117,8 +134,10 @@ export const DiffViewer: React.FC = () => {
               color: centerMode === "blame" ? "var(--accent-teal)" : "var(--text-primary)",
               borderColor: "var(--border-default)",
             }}
+            title="Blame"
           >
-            <FileCode2 size={12} /> Blame
+            <FileCode2 size={12} />
+            {!compactHeader && <span>Blame</span>}
           </button>
           <button
             onClick={() => openFileHistory(diffTarget.filePath)}
@@ -128,11 +147,13 @@ export const DiffViewer: React.FC = () => {
               color: centerMode === "history" ? "var(--accent-teal)" : "var(--text-primary)",
               borderColor: "var(--border-default)",
             }}
+            title="File History"
           >
-            <History size={12} /> History
+            <History size={12} />
+            {!compactHeader && <span>History</span>}
           </button>
 
-          {centerMode === "diff" && (
+          {centerMode === "diff" && paneWidth >= 620 && (
             <button
               onClick={() => setSplitMode((v) => !v)}
               className="gk-btn px-2 py-1 text-xs"
@@ -143,7 +164,7 @@ export const DiffViewer: React.FC = () => {
               title="Toggle Unified / Split Diff"
             >
               {splitMode ? <Rows2 size={13} /> : <Columns2 size={13} />}
-              <span>{splitMode ? "Unified" : "Split"}</span>
+              {!compactHeader && <span>{splitMode ? "Unified" : "Split"}</span>}
             </button>
           )}
 
@@ -156,7 +177,8 @@ export const DiffViewer: React.FC = () => {
             }}
             title="Close and return to Commit Graph"
           >
-            <X size={13} /> Graph
+            <X size={13} />
+            {!compactHeader && <span>Graph</span>}
           </button>
         </div>
       </div>
@@ -167,11 +189,11 @@ export const DiffViewer: React.FC = () => {
           {blameLines.map((line) => (
             <div
               key={line.lineNumber}
-              className="flex border-b hover:bg-white/5"
+              className="flex border-b gk-hover min-w-max"
               style={{ borderColor: "var(--border-subtle)" }}
             >
               <div
-                className="w-56 shrink-0 px-2 py-0.5 border-r flex items-center justify-between gap-2 truncate"
+                className="w-36 lg:w-52 shrink-0 px-2 py-0.5 border-r flex items-center justify-between gap-2 truncate"
                 style={{
                   borderColor: "var(--border-subtle)",
                   backgroundColor: "var(--bg-sidebar)",
@@ -188,7 +210,7 @@ export const DiffViewer: React.FC = () => {
               >
                 {line.lineNumber}
               </div>
-              <pre className="flex-1 px-2 py-0.5 m-0 whitespace-pre overflow-x-visible">
+              <pre className="flex-1 px-2 py-0.5 m-0 whitespace-pre">
                 {line.content}
               </pre>
             </div>
@@ -244,17 +266,17 @@ export const DiffViewer: React.FC = () => {
                 >
                   {/* Hunk Toolbar */}
                   <div
-                    className="px-3 py-1.5 flex items-center justify-between gap-2 text-xs border-b"
+                    className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs border-b"
                     style={{
                       backgroundColor: "var(--diff-hunk-bg)",
                       borderColor: "var(--border-subtle)",
                     }}
                   >
-                    <span className="mono text-[11px]" style={{ color: "var(--accent-blue)" }}>
+                    <span className="mono text-[11px] truncate" style={{ color: "var(--accent-blue)" }}>
                       {hunk.header}
                     </span>
                     {canStageLines && (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {selected.length > 0 && (
                           <button
                             onClick={() =>
@@ -314,7 +336,7 @@ export const DiffViewer: React.FC = () => {
                   </div>
 
                   {/* Lines */}
-                  {!splitMode ? (
+                  {!effectiveSplit ? (
                     <div className="mono text-xs overflow-x-auto">
                       {hunk.lines.map((line, lIdx) => {
                         const isMod = line.kind === "add" || line.kind === "del";
@@ -378,8 +400,8 @@ export const DiffViewer: React.FC = () => {
                     </div>
                   ) : (
                     /* Split Side-by-Side View */
-                    <div className="grid grid-cols-2 mono text-xs overflow-x-auto divide-x" style={{ borderColor: "var(--border-subtle)" }}>
-                      <div>
+                    <div className="grid grid-cols-2 mono text-xs divide-x" style={{ borderColor: "var(--border-subtle)" }}>
+                      <div className="min-w-0 overflow-x-auto">
                         {hunk.lines
                           .filter((l) => l.kind !== "add")
                           .map((line, idx) => (
@@ -393,21 +415,21 @@ export const DiffViewer: React.FC = () => {
                                     ? "var(--diff-del-text)"
                                     : "var(--text-primary)",
                               }}
-                              className="flex leading-5"
+                              className="flex leading-5 min-w-max"
                             >
                               <span className="w-10 shrink-0 px-1.5 text-right opacity-55 select-none">
                                 {line.oldLine ?? ""}
                               </span>
-                              <span className="w-4 text-center select-none">
+                              <span className="w-4 text-center select-none shrink-0">
                                 {line.kind === "del" ? "-" : " "}
                               </span>
-                              <pre className="flex-1 m-0 pr-2 whitespace-pre overflow-hidden text-ellipsis">
+                              <pre className="flex-1 m-0 pr-2 whitespace-pre">
                                 {line.content}
                               </pre>
                             </div>
                           ))}
                       </div>
-                      <div>
+                      <div className="min-w-0 overflow-x-auto">
                         {hunk.lines
                           .filter((l) => l.kind !== "del")
                           .map((line, idx) => (
@@ -421,15 +443,15 @@ export const DiffViewer: React.FC = () => {
                                     ? "var(--diff-add-text)"
                                     : "var(--text-primary)",
                               }}
-                              className="flex leading-5"
+                              className="flex leading-5 min-w-max"
                             >
                               <span className="w-10 shrink-0 px-1.5 text-right opacity-55 select-none">
                                 {line.newLine ?? ""}
                               </span>
-                              <span className="w-4 text-center select-none">
+                              <span className="w-4 text-center select-none shrink-0">
                                 {line.kind === "add" ? "+" : " "}
                               </span>
-                              <pre className="flex-1 m-0 pr-2 whitespace-pre overflow-hidden text-ellipsis">
+                              <pre className="flex-1 m-0 pr-2 whitespace-pre">
                                 {line.content}
                               </pre>
                             </div>

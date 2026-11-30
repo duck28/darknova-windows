@@ -84,21 +84,21 @@ export const InteractiveRebaseView: React.FC = () => {
 
   return (
     <div
-      className="flex-1 h-full flex flex-col overflow-hidden"
+      className="flex-1 h-full flex flex-col overflow-hidden min-w-0"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       <div
-        className="h-11 px-4 border-b flex items-center justify-between shrink-0"
+        className="min-h-11 py-1.5 px-4 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
         style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className="px-2 py-0.5 rounded text-[11px] font-bold uppercase"
+            className="px-2 py-0.5 rounded text-[11px] font-bold uppercase shrink-0"
             style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
           >
             Interactive Rebase
           </span>
-          <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
+          <span className="text-xs truncate" style={{ color: "var(--text-secondary)" }}>
             Rebasing {steps.length} commit(s) onto{" "}
             <span className="mono">{rebaseOntoSha.slice(0, 7)}</span> (top executes first)
           </span>
@@ -153,14 +153,14 @@ export const InteractiveRebaseView: React.FC = () => {
                   opacity: step.action === "drop" ? 0.6 : 1,
                 }}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <GripVertical
                     size={15}
                     className="cursor-grab shrink-0"
                     style={{ color: "var(--text-muted)" }}
                   />
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1 shrink-0">
                     {actions.map((act) => {
                       const active = step.action === act;
                       const c = ACTION_COLORS[act];

@@ -74,6 +74,15 @@ export const SettingsModal: React.FC = () => {
     setAiDraft(config.aiConfig);
   }, [settingsOpen, settingsTab]);
 
+  React.useEffect(() => {
+    if (!settingsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSettingsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [settingsOpen, setSettingsOpen]);
+
   if (!settingsOpen) return null;
 
   const activeProfile =
@@ -148,9 +157,13 @@ export const SettingsModal: React.FC = () => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"
+      onClick={() => setSettingsOpen(false)}
+    >
       <div
-        className="w-[820px] max-w-[94vw] h-[600px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        className="ok-animate-in w-[820px] max-w-[94vw] h-[600px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
         style={{
           backgroundColor: "var(--bg-modal)",
           borderColor: "var(--border-default)",
@@ -158,19 +171,19 @@ export const SettingsModal: React.FC = () => {
         }}
       >
         <div
-          className="px-4 py-3 border-b flex items-center justify-between"
+          className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0"
           style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
         >
-          <h2 className="text-sm font-semibold">OpenKraken Preferences & Integrations</h2>
-          <button onClick={() => setSettingsOpen(false)} className="p-1 rounded hover:bg-white/10 cursor-pointer">
+          <h2 className="text-sm font-semibold truncate">OpenKraken Preferences & Integrations</h2>
+          <button onClick={() => setSettingsOpen(false)} className="p-1 rounded gk-hover cursor-pointer shrink-0">
             <X size={16} />
           </button>
         </div>
 
-        <div className="flex-1 flex overflow-hidden">
-          {/* Left Tabs */}
+        <div className="flex-1 flex flex-col sm:flex-row overflow-hidden min-h-0">
+          {/* Tabs: horizontal bar on narrow viewports, sidebar on wider */}
           <div
-            className="w-48 border-r p-2 flex flex-col gap-1 shrink-0"
+            className="border-b sm:border-b-0 sm:border-r sm:w-44 p-2 flex flex-row sm:flex-col gap-1 shrink-0 overflow-x-auto no-scrollbar"
             style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
           >
             {[
@@ -182,7 +195,7 @@ export const SettingsModal: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className="flex items-center gap-2 px-3 py-2 rounded text-xs font-medium text-left cursor-pointer"
+                className="flex items-center gap-2 px-3 py-2 rounded text-xs font-medium text-left cursor-pointer shrink-0 gk-hover"
                 style={{
                   backgroundColor: tab === item.id ? "var(--accent-teal-soft)" : "transparent",
                   color: tab === item.id ? "var(--accent-teal)" : "var(--text-primary)",
@@ -195,7 +208,7 @@ export const SettingsModal: React.FC = () => {
           </div>
 
           {/* Right Content */}
-          <div className="flex-1 p-5 overflow-y-auto">
+          <div className="flex-1 min-w-0 min-h-0 p-4 sm:p-5 overflow-y-auto">
             {tab === "profiles" && activeProfile && (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
@@ -406,7 +419,7 @@ export const SettingsModal: React.FC = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <label className="flex flex-col gap-1 text-xs">
                     <span style={{ color: "var(--text-secondary)" }}>Profile Label</span>
                     <input
@@ -451,7 +464,7 @@ export const SettingsModal: React.FC = () => {
                       className="gk-input"
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs col-span-2">
+                  <label className="flex flex-col gap-1 text-xs sm:col-span-2">
                     <span style={{ color: "var(--text-secondary)" }}>SSH Private Key Path (optional)</span>
                     <div className="flex gap-2">
                       <input
@@ -554,7 +567,7 @@ export const SettingsModal: React.FC = () => {
 
                 <form
                   onSubmit={addForgeAccount}
-                  className="p-3 rounded border grid grid-cols-2 gap-2.5"
+                  className="p-3 rounded border grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                   style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
                 >
                   <select
@@ -592,7 +605,7 @@ export const SettingsModal: React.FC = () => {
                   />
                   <button
                     type="submit"
-                    className="gk-btn col-span-2 py-1.5 text-xs"
+                    className="gk-btn sm:col-span-2 py-1.5 text-xs"
                     style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
                   >
                     <Plus size={13} /> Add Forge Account
@@ -691,7 +704,7 @@ export const SettingsModal: React.FC = () => {
                   />
                 </label>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="flex flex-col gap-1 text-xs">
                     <span style={{ color: "var(--text-secondary)" }}>Model Name</span>
                     <input
@@ -766,7 +779,7 @@ export const SettingsModal: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {themes.map((t) => {
                     const active = config.theme === t.id;
                     return (

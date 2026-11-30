@@ -117,7 +117,7 @@ export const LaunchpadView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <select
               value={selectedWsId}
               onChange={(e) => setSelectedWsId(e.target.value)}
@@ -131,7 +131,7 @@ export const LaunchpadView: React.FC = () => {
               ))}
             </select>
 
-            <div className="relative">
+            <div className="relative flex-1 sm:flex-initial">
               <Search
                 size={13}
                 className="absolute left-2.5 top-1/2 -translate-y-1/2"
@@ -141,7 +141,7 @@ export const LaunchpadView: React.FC = () => {
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder="Filter PRs, issues, repos..."
-                className="gk-input pl-8 text-xs w-52"
+                className="gk-input pl-8 text-xs w-full sm:w-48"
               />
             </div>
 
@@ -370,10 +370,14 @@ export const LaunchpadView: React.FC = () => {
 
       {/* Create Pull Request Modal */}
       {createPrOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3"
+          onClick={() => setCreatePrOpen(false)}
+        >
           <form
+            onClick={(e) => e.stopPropagation()}
             onSubmit={handleCreatePr}
-            className="w-[460px] rounded-lg border p-4 flex flex-col gap-3"
+            className="ok-animate-in w-[460px] max-w-[94vw] max-h-[90vh] overflow-y-auto rounded-lg border p-4 flex flex-col gap-3"
             style={{
               backgroundColor: "var(--bg-modal)",
               borderColor: "var(--border-default)",

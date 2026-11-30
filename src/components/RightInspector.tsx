@@ -115,6 +115,15 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
     );
   };
 
+  const handleComposerKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (!committing && (stagedAll.length > 0 || amend) && summary.trim()) {
+        handleCommit();
+      }
+    }
+  };
+
   if (selectedView === "commit" && selectedCommit) {
     return (
       <aside
@@ -126,22 +135,25 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
         className="h-full border-l flex flex-col shrink-0 overflow-hidden"
       >
         <div
-          className="px-3 py-2 border-b flex items-center justify-between"
+          className="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0"
           style={{ borderColor: "var(--border-subtle)" }}
         >
-          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+          <span className="text-xs font-semibold uppercase tracking-wider truncate" style={{ color: "var(--text-secondary)" }}>
             Commit Inspector
           </span>
           <button
             onClick={() => selectWip()}
-            className="text-xs px-2 py-0.5 rounded hover:bg-white/10 cursor-pointer"
+            className="text-xs px-2 py-0.5 rounded gk-hover cursor-pointer shrink-0"
             style={{ color: "var(--accent-teal)" }}
           >
             Back to WIP
           </button>
         </div>
 
-        <div className="p-3 border-b flex flex-col gap-2" style={{ borderColor: "var(--border-subtle)" }}>
+        <div
+          className="p-3 border-b flex flex-col gap-2 max-h-[42%] overflow-y-auto shrink-0"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="mono text-xs px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--bg-elevated)" }}>
               {selectedCommit.shortSha}
@@ -151,23 +163,23 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                 navigator.clipboard.writeText(selectedCommit.sha);
                 addToast("info", "Copied full SHA");
               }}
-              className="flex items-center gap-1 text-[11px] hover:underline cursor-pointer"
+              className="flex items-center gap-1 text-[11px] hover:underline cursor-pointer shrink-0"
               style={{ color: "var(--text-secondary)" }}
             >
               <Copy size={11} /> Copy SHA
             </button>
           </div>
-          <div className="text-sm font-semibold selectable">{selectedCommit.subject}</div>
+          <div className="text-sm font-semibold selectable break-words">{selectedCommit.subject}</div>
           {selectedCommit.body && (
             <pre
-              className="text-xs whitespace-pre-wrap selectable font-sans"
+              className="text-xs whitespace-pre-wrap selectable font-sans break-words"
               style={{ color: "var(--text-secondary)" }}
             >
               {selectedCommit.body}
             </pre>
           )}
           <div className="text-xs flex flex-col gap-0.5" style={{ color: "var(--text-muted)" }}>
-            <div>
+            <div className="break-words">
               Author: <span style={{ color: "var(--text-primary)" }}>{selectedCommit.authorName}</span>{" "}
               &lt;{selectedCommit.authorEmail}&gt;
             </div>
@@ -181,13 +193,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
         </div>
 
         <div
-          className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b"
+          className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b shrink-0"
           style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
         >
           Changed Files ({selectedCommitFiles.length})
         </div>
 
-        <div className="flex-1 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5">
           {selectedCommitFiles.map((f) => (
             <div
               key={f.path}
@@ -198,7 +210,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   sha: selectedCommit.sha,
                 })
               }
-              className="group flex items-center justify-between px-2 py-1.5 rounded text-xs cursor-pointer hover:bg-white/5"
+              className="group flex items-center justify-between px-2 py-1.5 rounded text-xs cursor-pointer gk-hover"
+              title={f.path}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="mono text-[10px] font-bold w-3 shrink-0" style={{ color: "var(--accent-teal)" }}>
@@ -338,9 +351,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       )}
 
       {/* Unstaged Files */}
-      <div className="flex-1 min-h-0 flex flex-col border-b" style={{ borderColor: "var(--border-subtle)" }}>
-        <div className="px-3 py-1.5 flex items-center justify-between border-b" style={{ borderColor: "var(--border-subtle)" }}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+      <div className="flex-1 min-h-[84px] flex flex-col border-b" style={{ borderColor: "var(--border-subtle)" }}>
+        <div className="px-3 py-1.5 flex items-center justify-between gap-2 border-b shrink-0" style={{ borderColor: "var(--border-subtle)" }}>
+          <span className="text-[11px] font-semibold uppercase tracking-wider truncate" style={{ color: "var(--text-secondary)" }}>
             Unstaged Files ({unstagedAll.length})
           </span>
           {unstagedAll.length > 0 && (
@@ -350,14 +363,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                 await api.stageFiles(activeRepoPath, []);
                 await refreshCore();
               }}
-              className="text-[11px] font-medium hover:underline cursor-pointer"
+              className="text-[11px] font-medium hover:underline cursor-pointer shrink-0"
               style={{ color: "var(--accent-green)" }}
             >
               Stage all changes
             </button>
           )}
         </div>
-        <div className="flex-1 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5">
           {unstagedAll.map((f) => (
             <div
               key={`${f.statusLabel}-${f.path}`}
@@ -367,7 +380,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   mode: f.statusLabel === "untracked" ? "untracked" : "unstaged",
                 })
               }
-              className="group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer hover:bg-white/5"
+              className="group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer gk-hover"
+              title={f.path}
             >
               <div className="flex items-center gap-2 min-w-0">
                 {statusBadge(f.statusLabel)}
@@ -414,9 +428,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       </div>
 
       {/* Staged Files */}
-      <div className="flex-1 min-h-0 flex flex-col border-b" style={{ borderColor: "var(--border-subtle)" }}>
-        <div className="px-3 py-1.5 flex items-center justify-between border-b" style={{ borderColor: "var(--border-subtle)" }}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+      <div className="flex-1 min-h-[84px] flex flex-col border-b" style={{ borderColor: "var(--border-subtle)" }}>
+        <div className="px-3 py-1.5 flex items-center justify-between gap-2 border-b shrink-0" style={{ borderColor: "var(--border-subtle)" }}>
+          <span className="text-[11px] font-semibold uppercase tracking-wider truncate" style={{ color: "var(--text-secondary)" }}>
             Staged Files ({stagedAll.length})
           </span>
           {stagedAll.length > 0 && (
@@ -426,19 +440,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                 await api.unstageFiles(activeRepoPath, []);
                 await refreshCore();
               }}
-              className="text-[11px] font-medium hover:underline cursor-pointer"
+              className="text-[11px] font-medium hover:underline cursor-pointer shrink-0"
               style={{ color: "var(--accent-amber)" }}
             >
               Unstage all
             </button>
           )}
         </div>
-        <div className="flex-1 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5">
           {stagedAll.map((f) => (
             <div
               key={`staged-${f.path}`}
               onClick={() => openDiff({ filePath: f.path, mode: "staged" })}
-              className="group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer hover:bg-white/5"
+              className="group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer gk-hover"
+              title={f.path}
             >
               <div className="flex items-center gap-2 min-w-0">
                 {statusBadge(f.statusLabel)}
@@ -494,6 +509,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
             type="text"
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
+            onKeyDown={handleComposerKeyDown}
             placeholder="Summary (required)"
             className="gk-input w-full pr-10 text-xs"
           />
@@ -516,7 +532,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
           rows={3}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Description (optional)"
+          onKeyDown={handleComposerKeyDown}
+          placeholder="Description (optional · Ctrl+Enter to commit)"
           className="gk-input w-full text-xs resize-none"
         />
 

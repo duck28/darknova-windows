@@ -17,6 +17,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
   const [tabs, setTabs] = useState<TermTab[]>([]);
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
 
+  const viewportRef = useRef<HTMLDivElement>(null);
   const containersRef = useRef<Record<string, HTMLDivElement | null>>({});
   const instancesRef = useRef<
     Record<string, { term: Terminal; fit: FitAddon; ptyId: string | null }>
@@ -114,14 +115,45 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
     }
   }, [tabs, activeRepoPath]);
 
-  // Refit on height/theme/tab changes
+  // Refit on height/width/theme/tab changes
   useEffect(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const nextTheme = {
+      background: styles.getPropertyValue("--xterm-bg").trim() || "#12151b",
+      foreground: styles.getPropertyValue("--xterm-fg").trim() || "#e2e8f0",
+      cursor: styles.getPropertyValue("--xterm-cursor").trim() || "#1fb59b",
+    };
+    for (const inst of Object.values(instancesRef.current)) {
+      inst.term.options.theme = nextTheme;
+    }
+
     if (!activeLocalId) return;
     const inst = instancesRef.current[activeLocalId];
     if (inst) {
-      setTimeout(() => inst.fit.fit(), 30);
+      const raf = requestAnimationFrame(() => inst.fit.fit());
+      return () => cancelAnimationFrame(raf);
     }
   }, [height, activeLocalId, config.theme]);
+
+  // Refit active xterm instance smoothly on horizontal or vertical container resizes
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp || typeof ResizeObserver === "undefined") return;
+    let rafId = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        if (!activeLocalId) return;
+        const inst = instancesRef.current[activeLocalId];
+        if (inst) inst.fit.fit();
+      });
+    });
+    ro.observe(vp);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [activeLocalId]);
 
   const closeTab = (localId: string) => {
     const inst = instancesRef.current[localId];
@@ -150,17 +182,17 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
     >
       {/* Terminal Tab Header */}
       <div
-        className="h-8 px-2 flex items-center justify-between border-b shrink-0"
+        className="h-8 px-2 flex items-center justify-between gap-2 border-b shrink-0 min-w-0"
         style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const active = tab.localId === activeLocalId;
             return (
               <div
                 key={tab.localId}
                 onClick={() => setActiveLocalId(tab.localId)}
-                className="flex items-center gap-1.5 px-2.5 h-6 rounded text-xs cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 h-6 rounded text-xs cursor-pointer shrink-0 gk-hover"
                 style={{
                   backgroundColor: active ? "var(--bg-elevated)" : "transparent",
                   color: active ? "var(--accent-teal)" : "var(--text-secondary)",
@@ -182,7 +214,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
           })}
           <button
             onClick={createTab}
-            className="p-1 rounded hover:bg-white/10 cursor-pointer"
+            className="p-1 rounded gk-hover cursor-pointer shrink-0"
             title="New Terminal Tab"
           >
             <Plus size={13} />
@@ -191,7 +223,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
 
         <button
           onClick={() => setTerminalOpen(false)}
-          className="p-1 rounded hover:bg-white/10 cursor-pointer"
+          className="p-1 rounded gk-hover cursor-pointer shrink-0"
           title="Hide Terminal"
         >
           <X size={14} />
@@ -199,7 +231,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
       </div>
 
       {/* Terminal Viewports */}
-      <div className="flex-1 relative overflow-hidden p-1.5">
+      <div ref={viewportRef} className="flex-1 min-h-0 relative overflow-hidden p-1.5">
         {tabs.map((tab) => (
           <div
             key={tab.localId}

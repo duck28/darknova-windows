@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FolderGit2,
   GitBranch,
@@ -29,6 +29,15 @@ export const TabBar: React.FC = () => {
   const status = useRepoStore((s) => s.status);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProfileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [profileMenuOpen]);
+
   const activeProfile =
     config.profiles.find((p) => p.id === config.activeProfileId) || config.profiles[0];
 
@@ -50,28 +59,30 @@ export const TabBar: React.FC = () => {
 
   return (
     <div
-      className="flex items-center h-9 px-2 gap-1 border-b select-none relative z-30"
+      className="flex items-center h-9 px-2 gap-1 border-b select-none relative z-30 min-w-0"
       style={{
         backgroundColor: "var(--bg-chrome)",
         borderColor: "var(--border-subtle)",
       }}
     >
       {/* OpenKraken Brand Emblem */}
-      <div
-        className="flex items-center gap-1.5 px-1.5 py-1 rounded mr-1 cursor-pointer hover:bg-white/5"
+      <button
+        type="button"
+        className="flex items-center gap-1.5 px-1.5 py-1 rounded mr-0.5 cursor-pointer gk-hover shrink-0"
         onClick={() => setMainView("new-tab")}
         title="OpenKraken Home / New Tab"
       >
         <OpenKrakenLogo size={22} />
-        <span className="font-semibold text-xs tracking-tight hidden sm:inline">
+        <span className="font-semibold text-xs tracking-tight hidden lg:inline">
           OpenKraken
         </span>
-      </div>
+      </button>
 
       {/* Special Views: Launchpad & Workspaces */}
       <button
+        type="button"
         onClick={() => setMainView("launchpad")}
-        className="flex items-center gap-1.5 px-2.5 h-7 rounded text-xs font-medium transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 px-2 h-7 rounded text-xs font-medium transition-colors cursor-pointer shrink-0 gk-hover"
         style={{
           backgroundColor: mainView === "launchpad" ? "var(--bg-elevated)" : "transparent",
           color: mainView === "launchpad" ? "var(--accent-teal)" : "var(--text-secondary)",
@@ -81,12 +92,13 @@ export const TabBar: React.FC = () => {
         title="Launchpad — Pull Requests, Issues & WIP across repositories"
       >
         <Rocket size={13} />
-        <span>Launchpad</span>
+        <span className="hidden md:inline">Launchpad</span>
       </button>
 
       <button
+        type="button"
         onClick={() => setMainView("workspaces")}
-        className="flex items-center gap-1.5 px-2.5 h-7 rounded text-xs font-medium transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 px-2 h-7 rounded text-xs font-medium transition-colors cursor-pointer shrink-0 gk-hover"
         style={{
           backgroundColor: mainView === "workspaces" ? "var(--bg-elevated)" : "transparent",
           color: mainView === "workspaces" ? "var(--accent-teal)" : "var(--text-secondary)",
@@ -96,13 +108,13 @@ export const TabBar: React.FC = () => {
         title="Workspaces — Multi-repository groups & bulk operations"
       >
         <Layers size={13} />
-        <span>Workspaces</span>
+        <span className="hidden md:inline">Workspaces</span>
       </button>
 
-      <div className="h-4 w-px mx-1" style={{ backgroundColor: "var(--border-default)" }} />
+      <div className="h-4 w-px mx-1 shrink-0" style={{ backgroundColor: "var(--border-default)" }} />
 
       {/* Repo Tabs */}
-      <div className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto no-scrollbar">
         {config.openTabs.map((tabPath) => {
           const isActive = mainView === "repo" && activeRepoPath === tabPath;
           const folderName = tabPath.split(/[\\/]/).filter(Boolean).pop() || tabPath;
@@ -117,7 +129,7 @@ export const TabBar: React.FC = () => {
                   addToast("error", `Failed opening tab: ${String(e)}`)
                 );
               }}
-              className="group flex items-center gap-1.5 px-2.5 h-7 rounded-t text-xs cursor-pointer shrink-0 max-w-[230px]"
+              className="group flex items-center gap-1.5 px-2.5 h-7 rounded-t text-xs cursor-pointer shrink-0 max-w-[210px] gk-hover"
               style={{
                 backgroundColor: isActive ? "var(--bg-toolbar)" : "transparent",
                 color: isActive ? "var(--text-primary)" : "var(--text-secondary)",
@@ -129,6 +141,7 @@ export const TabBar: React.FC = () => {
             >
               <FolderGit2
                 size={13}
+                className="shrink-0"
                 style={{ color: isActive ? "var(--accent-teal)" : "var(--text-muted)" }}
               />
               <span className="truncate font-medium">{folderName}</span>
@@ -141,7 +154,7 @@ export const TabBar: React.FC = () => {
                   }}
                 >
                   <GitBranch size={9} />
-                  <span className="max-w-[70px] truncate">{status.headBranch}</span>
+                  <span className="max-w-[68px] truncate">{status.headBranch}</span>
                 </span>
               )}
               {isActive && dirtyCount > 0 && (
@@ -152,11 +165,12 @@ export const TabBar: React.FC = () => {
                 />
               )}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   closeRepoTab(tabPath);
                 }}
-                className="opacity-50 hover:opacity-100 p-0.5 rounded hover:bg-black/20 cursor-pointer"
+                className="opacity-50 hover:opacity-100 p-0.5 rounded gk-hover cursor-pointer shrink-0"
                 title="Close Tab"
               >
                 <X size={11} />
@@ -166,8 +180,9 @@ export const TabBar: React.FC = () => {
         })}
 
         <button
+          type="button"
           onClick={() => setMainView("new-tab")}
-          className="flex items-center justify-center w-7 h-7 rounded hover:bg-white/5 cursor-pointer shrink-0"
+          className="flex items-center justify-center w-7 h-7 rounded gk-hover cursor-pointer shrink-0"
           style={{
             color: mainView === "new-tab" ? "var(--accent-teal)" : "var(--text-secondary)",
           }}
@@ -180,6 +195,7 @@ export const TabBar: React.FC = () => {
       {/* Right Controls: Profile Selector & Settings */}
       <div className="flex items-center gap-1.5 shrink-0 relative">
         <button
+          type="button"
           onClick={() => setProfileMenuOpen((v) => !v)}
           className="flex items-center gap-1.5 px-2 h-7 rounded text-xs cursor-pointer hover:opacity-90"
           style={{
@@ -190,60 +206,71 @@ export const TabBar: React.FC = () => {
           title="Switch Git Profile (Author / SSH / GPG)"
         >
           <ProfileAvatar profile={activeProfile} size={18} />
-          <span className="max-w-[90px] truncate">{activeProfile?.name || "Profile"}</span>
+          <span className="max-w-[90px] truncate hidden sm:inline">
+            {activeProfile?.name || "Profile"}
+          </span>
         </button>
 
         {profileMenuOpen && (
-          <div
-            className="absolute right-8 top-8 w-56 rounded-md p-1.5 z-50 border"
-            style={{
-              backgroundColor: "var(--bg-modal)",
-              borderColor: "var(--border-default)",
-              boxShadow: "var(--shadow-popover)",
-            }}
-          >
-            <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-              Git Profiles
-            </div>
-            {config.profiles.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => handleSelectProfile(p.id)}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer hover:bg-white/5"
-                style={{
-                  backgroundColor:
-                    p.id === activeProfile?.id ? "var(--accent-teal-soft)" : "transparent",
-                }}
-              >
-                <ProfileAvatar profile={p} size={20} />
-                <div className="flex-1 min-w-0">
-                  <div className="truncate font-medium">{p.name}</div>
-                  {p.gitEmail && (
-                    <div className="truncate text-[10px]" style={{ color: "var(--text-muted)" }}>
-                      {p.gitEmail}
-                    </div>
-                  )}
-                </div>
-              </button>
-            ))}
-            <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
-            <button
-              onClick={() => {
-                setProfileMenuOpen(false);
-                setSettingsOpen(true, "profiles");
+          <>
+            <div
+              className="fixed inset-0 z-40"
+              onClick={() => setProfileMenuOpen(false)}
+            />
+            <div
+              className="ok-animate-in absolute right-8 top-8 w-56 rounded-md p-1.5 z-50 border"
+              style={{
+                backgroundColor: "var(--bg-modal)",
+                borderColor: "var(--border-default)",
+                boxShadow: "var(--shadow-popover)",
               }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer hover:bg-white/5"
-              style={{ color: "var(--accent-teal)" }}
             >
-              <User size={12} />
-              <span>Manage Profiles...</span>
-            </button>
-          </div>
+              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                Git Profiles
+              </div>
+              {config.profiles.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleSelectProfile(p.id)}
+                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer gk-hover"
+                  style={{
+                    backgroundColor:
+                      p.id === activeProfile?.id ? "var(--accent-teal-soft)" : "transparent",
+                  }}
+                >
+                  <ProfileAvatar profile={p} size={20} />
+                  <div className="flex-1 min-w-0">
+                    <div className="truncate font-medium">{p.name}</div>
+                    {p.gitEmail && (
+                      <div className="truncate text-[10px]" style={{ color: "var(--text-muted)" }}>
+                        {p.gitEmail}
+                      </div>
+                    )}
+                  </div>
+                </button>
+              ))}
+              <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setSettingsOpen(true, "profiles");
+                }}
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer gk-hover"
+                style={{ color: "var(--accent-teal)" }}
+              >
+                <User size={12} />
+                <span>Manage Profiles...</span>
+              </button>
+            </div>
+          </>
         )}
 
         <button
+          type="button"
           onClick={() => setSettingsOpen(true)}
-          className="flex items-center justify-center w-7 h-7 rounded cursor-pointer hover:bg-white/5"
+          className="flex items-center justify-center w-7 h-7 rounded cursor-pointer gk-hover"
           style={{ color: "var(--text-secondary)" }}
           title="Preferences & Integrations"
         >

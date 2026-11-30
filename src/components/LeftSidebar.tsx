@@ -758,13 +758,13 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              left: Math.min(dragDropChoice.x, window.innerWidth - 230),
-              top: Math.min(dragDropChoice.y, window.innerHeight - 160),
+              left: Math.max(8, Math.min(dragDropChoice.x, window.innerWidth - 236)),
+              top: Math.max(8, Math.min(dragDropChoice.y, window.innerHeight - 168)),
               backgroundColor: "var(--bg-modal)",
               borderColor: "var(--border-default)",
               boxShadow: "var(--shadow-popover)",
             }}
-            className="fixed w-56 rounded-md border p-1.5 flex flex-col gap-0.5 text-xs"
+            className="ok-animate-in fixed w-56 rounded-md border p-1.5 flex flex-col gap-0.5 text-xs"
           >
             <div className="px-2 py-1 text-[11px] font-semibold" style={{ color: "var(--text-muted)" }}>
               {dragDropChoice.source} → {dragDropChoice.target}

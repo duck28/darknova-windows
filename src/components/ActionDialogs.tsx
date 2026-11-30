@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
@@ -33,6 +33,24 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
   const [masterBr, setMasterBr] = useState(gitflow?.masterBranch || "main");
   const [developBr, setDevelopBr] = useState(gitflow?.developBranch || "develop");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setName("");
+    setSecondary("");
+    setMessage("");
+    setChecked(true);
+    setMasterBr(gitflow?.masterBranch || "main");
+    setDevelopBr(gitflow?.developBranch || "develop");
+  }, [modal?.type]);
+
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modal, onClose]);
 
   if (!modal || !activeRepoPath) return null;
 
@@ -113,10 +131,14 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3"
+      onClick={onClose}
+    >
       <form
+        onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
-        className="w-[420px] rounded-lg border p-4 flex flex-col gap-3"
+        className="ok-animate-in w-[420px] max-w-[94vw] max-h-[90vh] overflow-y-auto rounded-lg border p-4 flex flex-col gap-3"
         style={{
           backgroundColor: "var(--bg-modal)",
           borderColor: "var(--border-default)",

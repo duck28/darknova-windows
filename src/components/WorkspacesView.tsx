@@ -139,12 +139,12 @@ export const WorkspacesView: React.FC = () => {
 
   return (
     <div
-      className="flex-1 h-full flex overflow-hidden"
+      className="flex-1 h-full flex flex-col md:flex-row overflow-hidden"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       {/* Left Workspaces List */}
       <div
-        className="w-64 border-r p-3 flex flex-col gap-2 shrink-0"
+        className="w-full max-h-44 border-b md:max-h-none md:w-60 lg:w-64 md:border-b-0 md:border-r p-3 flex flex-col gap-2 shrink-0"
         style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
       >
         <div className="flex items-center justify-between gap-1">
@@ -234,22 +234,22 @@ export const WorkspacesView: React.FC = () => {
       </div>
 
       {/* Right Workspace Detail */}
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="flex-1 min-w-0 p-4 md:p-6 overflow-y-auto">
         {!selectedWs ? (
-          <div className="flex flex-col items-center justify-center h-full gap-2" style={{ color: "var(--text-muted)" }}>
+          <div className="flex flex-col items-center justify-center h-full gap-2 text-center" style={{ color: "var(--text-muted)" }}>
             <Layers size={32} />
             <div className="text-sm">Select or create a Workspace</div>
           </div>
         ) : (
           <div className="max-w-5xl mx-auto flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h1 className="text-lg font-bold">{selectedWs.name}</h1>
+              <div className="min-w-0">
+                <h1 className="text-lg font-bold truncate">{selectedWs.name}</h1>
                 <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
                   {selectedWs.repoPaths.length} repositories in workspace
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={handleAddRepoToWs}
                   className="gk-btn px-3 py-1.5 text-xs"
@@ -277,10 +277,10 @@ export const WorkspacesView: React.FC = () => {
             </div>
 
             <div
-              className="rounded-lg border overflow-hidden"
+              className="rounded-lg border overflow-x-auto"
               style={{ borderColor: "var(--border-default)" }}
             >
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                 <thead>
                   <tr
                     className="border-b text-[11px] uppercase"

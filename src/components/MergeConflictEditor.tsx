@@ -118,25 +118,25 @@ export const MergeConflictEditor: React.FC = () => {
 
   return (
     <div
-      className="flex-1 h-full flex flex-col overflow-hidden"
+      className="flex-1 h-full flex flex-col overflow-hidden min-w-0"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       {/* Top Action Bar */}
       <div
-        className="h-11 px-3 border-b flex items-center justify-between gap-2 shrink-0"
+        className="min-h-11 py-1.5 px-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
         style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase" style={{ backgroundColor: "var(--accent-amber)", color: "#000" }}>
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0" style={{ backgroundColor: "var(--accent-amber)", color: "#000" }}>
             3-Way Merge
           </span>
-          <span className="mono text-xs font-semibold truncate">{conflictData.path}</span>
-          <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            ({resolvedCount}/{conflictData.blocks.length} blocks selected)
+          <span className="mono text-xs font-semibold truncate" title={conflictData.path}>{conflictData.path}</span>
+          <span className="text-xs shrink-0" style={{ color: "var(--text-secondary)" }}>
+            ({resolvedCount}/{conflictData.blocks.length})
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           {conflictData.blocks.length > 1 && (
             <div className="flex items-center gap-0.5 mr-1">
               <button
@@ -204,9 +204,9 @@ export const MergeConflictEditor: React.FC = () => {
       </div>
 
       {/* Top Split: Current (Ours) vs Incoming (Theirs) */}
-      <div className="flex-1 min-h-0 grid grid-cols-2 divide-x overflow-hidden" style={{ borderColor: "var(--border-default)" }}>
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-y lg:divide-y-0 overflow-hidden" style={{ borderColor: "var(--border-default)" }}>
         {/* Left: Ours */}
-        <div className="flex flex-col overflow-hidden">
+        <div className="flex flex-col min-w-0 min-h-0 overflow-hidden">
           <div
             className="px-3 py-1.5 text-xs font-semibold border-b flex items-center justify-between"
             style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)", color: "var(--accent-teal)" }}
@@ -248,7 +248,7 @@ export const MergeConflictEditor: React.FC = () => {
         </div>
 
         {/* Right: Theirs */}
-        <div className="flex flex-col overflow-hidden">
+        <div className="flex flex-col min-w-0 min-h-0 overflow-hidden">
           <div
             className="px-3 py-1.5 text-xs font-semibold border-b flex items-center justify-between"
             style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)", color: "var(--accent-purple)" }}
@@ -291,7 +291,7 @@ export const MergeConflictEditor: React.FC = () => {
       </div>
 
       {/* Bottom: Live Editable Output */}
-      <div className="h-[42%] border-t flex flex-col shrink-0" style={{ borderColor: "var(--border-default)" }}>
+      <div className="h-[38%] min-h-[130px] border-t flex flex-col shrink-0" style={{ borderColor: "var(--border-default)" }}>
         <div
           className="px-3 py-1 text-xs font-semibold border-b flex items-center justify-between"
           style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}

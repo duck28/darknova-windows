@@ -223,7 +223,7 @@ export const CommandPalette: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-[560px] max-w-[92vw] rounded-lg border overflow-hidden flex flex-col"
+        className="ok-animate-in w-[560px] max-w-[92vw] rounded-lg border overflow-hidden flex flex-col"
         style={{
           backgroundColor: "var(--bg-modal)",
           borderColor: "var(--border-default)",

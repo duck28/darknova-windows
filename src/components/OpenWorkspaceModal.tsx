@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   CheckSquare,
   FolderGit2,
@@ -44,6 +44,15 @@ export const OpenWorkspaceModal: React.FC = () => {
         (r.branch || "").toLowerCase().includes(q)
     );
   }, [repos, filterText]);
+
+  useEffect(() => {
+    if (!openWorkspaceModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenWorkspaceModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openWorkspaceModalOpen, setOpenWorkspaceModalOpen]);
 
   if (!openWorkspaceModalOpen) return null;
 
@@ -119,9 +128,13 @@ export const OpenWorkspaceModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"
+      onClick={() => setOpenWorkspaceModalOpen(false)}
+    >
       <div
-        className="w-[680px] max-w-[94vw] h-[560px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        className="ok-animate-in w-[680px] max-w-[94vw] h-[560px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
         style={{
           backgroundColor: "var(--bg-modal)",
           borderColor: "var(--border-default)",
@@ -190,11 +203,11 @@ export const OpenWorkspaceModal: React.FC = () => {
               value={workspaceName}
               onChange={(e) => setWorkspaceName(e.target.value)}
               placeholder="Workspace Name"
-              className="gk-input text-xs w-52"
+              className="gk-input text-xs w-full sm:w-52"
             />
 
-            <div className="flex items-center gap-2 flex-1 justify-end">
-              <div className="relative">
+            <div className="flex flex-wrap items-center gap-2 flex-1 justify-end min-w-0">
+              <div className="relative flex-1 sm:flex-initial min-w-[140px]">
                 <Search
                   size={12}
                   className="absolute left-2.5 top-1/2 -translate-y-1/2"
@@ -204,7 +217,7 @@ export const OpenWorkspaceModal: React.FC = () => {
                   value={filterText}
                   onChange={(e) => setFilterText(e.target.value)}
                   placeholder="Filter discovered repos..."
-                  className="gk-input pl-7 text-xs w-44"
+                  className="gk-input pl-7 text-xs w-full sm:w-44"
                 />
               </div>
               <button
@@ -295,7 +308,7 @@ export const OpenWorkspaceModal: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
               {selectedPaths.size} of {repos.length} repository(ies) selected
             </span>
