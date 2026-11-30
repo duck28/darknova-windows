@@ -41,7 +41,7 @@ interface LaneSlot {
 }
 
 /**
- * Computes a GitKraken-style multi-lane commit graph layout with optional top // WIP node.
+ * Computes a multi-lane commit graph layout with optional top // WIP node.
  */
 export function computeCommitGraphLayout(
   commits: CommitInfo[],

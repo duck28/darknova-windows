@@ -73,7 +73,7 @@ export const NewTabView: React.FC = () => {
             <div>
               <h1 className="text-xl font-bold tracking-tight">OpenKraken</h1>
               <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                Free & Open-Source Git GUI — All Pro features unlocked locally with zero paywalls.
+                Free & Open-Source Git GUI — every feature included, no paywalls.
               </p>
             </div>
           </div>

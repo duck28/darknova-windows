@@ -150,9 +150,9 @@ export const SettingsModal: React.FC = () => {
   };
 
   const themes: { id: ThemeName; title: string; swatch: string }[] = [
-    { id: "dark", title: "GitKraken Dark", swatch: "#1b1f27" },
+    { id: "dark", title: "Dark", swatch: "#1b1f27" },
     { id: "midnight", title: "Midnight Neon", swatch: "#111626" },
-    { id: "light", title: "GitKraken Light", swatch: "#f3f5f8" },
+    { id: "light", title: "Light", swatch: "#f3f5f8" },
     { id: "high-contrast", title: "High Contrast", swatch: "#000000" },
   ];
 
@@ -775,7 +775,7 @@ export const SettingsModal: React.FC = () => {
                 <div>
                   <h3 className="text-sm font-semibold">Theme & Editor Preferences</h3>
                   <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                    Choose a theme matching GitKraken Dark, Midnight, Light, or High Contrast.
+                    Choose Dark, Midnight, Light, or High Contrast.
                   </p>
                 </div>
 

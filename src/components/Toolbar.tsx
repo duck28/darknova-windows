@@ -77,9 +77,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   };
 
   const themes: { id: ThemeName; label: string }[] = [
-    { id: "dark", label: "GitKraken Dark" },
+    { id: "dark", label: "Dark" },
     { id: "midnight", label: "Midnight" },
-    { id: "light", label: "GitKraken Light" },
+    { id: "light", label: "Light" },
     { id: "high-contrast", label: "High Contrast" },
   ];
 

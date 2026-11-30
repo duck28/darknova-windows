@@ -92,14 +92,14 @@ export const CommandPalette: React.FC = () => {
         {
           id: "patch-create",
           label: "Patch: Create / Share Gist Patch",
-          category: "Premium",
+          category: "Patches",
           icon: <FileDiff size={14} />,
           run: () => setPatchModalOpen(true, "create"),
         },
         {
           id: "patch-apply",
           label: "Patch: Apply Patch from File or URL",
-          category: "Premium",
+          category: "Patches",
           icon: <FileDiff size={14} />,
           run: () => setPatchModalOpen(true, "apply"),
         }
@@ -169,14 +169,14 @@ export const CommandPalette: React.FC = () => {
       },
       {
         id: "theme-dark",
-        label: "Theme: GitKraken Dark",
+        label: "Theme: Dark",
         category: "Theme",
         icon: <Palette size={14} />,
         run: () => setTheme("dark"),
       },
       {
         id: "theme-light",
-        label: "Theme: GitKraken Light",
+        label: "Theme: Light",
         category: "Theme",
         icon: <Palette size={14} />,
         run: () => setTheme("light"),

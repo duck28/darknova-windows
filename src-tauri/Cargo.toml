@@ -1,7 +1,7 @@
 [package]
 name = "openkraken"
 version = "0.1.0"
-description = "Free and open-source GitKraken alternative with full core and premium Git workflows"
+description = "Free and open-source desktop Git client"
 authors = ["OpenKraken Contributors"]
 license = "MIT"
 edition = "2021"
