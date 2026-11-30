@@ -73,35 +73,7 @@ jobs:
           if echo "${GITHUB_REF}" | grep -q '^refs/tags/v'; then
             VERSION="${GITHUB_REF_NAME#v}"
             echo "Syncing version to ${VERSION}"
-            python3 - "$VERSION" <<'PY'
-import json, re, sys
-from pathlib import Path
-
-version = sys.argv[1]
-if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-    raise SystemExit(f"Tag must look like v1.2.3 (got v{version})")
-
-pkg_path = Path("package.json")
-pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
-pkg["version"] = version
-pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
-
-tauri_path = Path("src-tauri/tauri.conf.json")
-tauri = json.loads(tauri_path.read_text(encoding="utf-8"))
-tauri["version"] = version
-tauri_path.write_text(json.dumps(tauri, indent=2) + "\n", encoding="utf-8")
-
-cargo_path = Path("src-tauri/Cargo.toml")
-cargo_text = cargo_path.read_text(encoding="utf-8")
-updated = re.sub(
-    r'(^\[package\][\s\S]*?^version\s*=\s*)"[^"]*"',
-    rf'\1"{version}"',
-    cargo_text,
-    count=1,
-    flags=re.MULTILINE,
-)
-cargo_path.write_text(updated, encoding="utf-8")
-PY
+            python3 -c 'import json,re,sys,pathlib; v=sys.argv[1]; assert re.fullmatch(r"\d+\.\d+\.\d+",v), f"Bad tag {v}"; p1=pathlib.Path("package.json"); j1=json.loads(p1.read_text()); j1["version"]=v; p1.write_text(json.dumps(j1,indent=2)+"\n"); p2=pathlib.Path("src-tauri/tauri.conf.json"); j2=json.loads(p2.read_text()); j2["version"]=v; p2.write_text(json.dumps(j2,indent=2)+"\n"); p3=pathlib.Path("src-tauri/Cargo.toml"); p3.write_text(re.sub(r"(^\[package\][\s\S]*?^version\s*=\s*)\x22[^\x22]*\x22",lambda m: m.group(1)+chr(34)+v+chr(34),p3.read_text(),count=1,flags=re.M))' "$VERSION"
           fi
 
       - name: Install frontend dependencies and run tests
@@ -139,22 +111,7 @@ PY
             "${API_BASE}/tags/${TAG}")"
 
           if [ "$HTTP_CODE" = "404" ]; then
-            PAYLOAD="$(python3 -c '
-import json, sys
-tag = sys.argv[1]
-print(json.dumps({
-    "tag_name": tag,
-    "name": f"OpenKraken for Windows {tag}",
-    "body": (
-        f"Windows NSIS installer for OpenKraken {tag}.\n\n"
-        "- `OpenKraken_*_x64-setup.exe` — Windows x64 NSIS installer\n\n"
-        "The installer is unsigned, so Windows SmartScreen may prompt on first run.\n"
-        "Verify your download against `SHA256SUMS.txt` (`Get-FileHash <file>` in PowerShell)."
-    ),
-    "draft": False,
-    "prerelease": False
-}))
-' "$TAG")"
+            PAYLOAD="$(python3 -c 'import json,sys; t=sys.argv[1]; print(json.dumps({"tag_name":t,"name":f"OpenKraken for Windows {t}","body":f"Windows NSIS installer for OpenKraken {t}.\n\n- `OpenKraken_*_x64-setup.exe` — Windows x64 NSIS installer\n\nThe installer is unsigned, so Windows SmartScreen may prompt on first run.\nVerify your download against `SHA256SUMS.txt` (`Get-FileHash <file>` in PowerShell).","draft":False,"prerelease":False}))' "$TAG")"
             curl --fail-with-body -sS -X POST \
               -H "Authorization: token ${GITEA_TOKEN}" \
               -H "Content-Type: application/json" \
@@ -165,19 +122,12 @@ print(json.dumps({
             exit 1
           fi
 
-          RELEASE_ID="$(python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])' < "$RESP_FILE")"
+          RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' < "$RESP_FILE")"
           ASSETS_JSON="$(curl --fail-with-body -sS -H "Authorization: token ${GITEA_TOKEN}" "${API_BASE}/${RELEASE_ID}/assets")"
 
           for FILE in release-assets/*; do
             NAME="$(basename "$FILE")"
-            EXISTING_ID="$(python3 -c '
-import json, sys
-target = sys.argv[1]
-for item in json.load(sys.stdin):
-    if item.get("name") == target:
-        print(item["id"])
-        break
-' "$NAME" <<< "$ASSETS_JSON")"
+            EXISTING_ID="$(python3 -c 'import json,sys; t=sys.argv[1]; print(next((str(i["id"]) for i in json.load(sys.stdin) if i.get("name")==t),""))' "$NAME" <<< "$ASSETS_JSON")"
             if [ -n "$EXISTING_ID" ]; then
               curl --fail-with-body -sS -X DELETE \
                 -H "Authorization: token ${GITEA_TOKEN}" \
