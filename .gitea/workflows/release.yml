@@ -56,8 +56,8 @@ jobs:
           makensis -VERSION
           lld-link --version
           clang-cl --version
-          llvm-rc --version
-          llvm-lib --version
+          llvm-ar --version
+          command -v llvm-rc llvm-lib llvm-dlltool lld-link clang-cl
 
       - name: Install Rust toolchain and prebuilt cargo-xwin
         run: |
