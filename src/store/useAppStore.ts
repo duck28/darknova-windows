@@ -22,7 +22,7 @@ const DEFAULT_CONFIG: AppConfig = {
       name: "Default Profile",
       avatarColor: "#1fb59b",
       avatarType: "creature",
-      avatarCreature: "kraken",
+      avatarCreature: "octopus",
       avatarPhoto: "",
       gitName: "",
       gitEmail: "",

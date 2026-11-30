@@ -154,15 +154,15 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             key={br.fullName}
             draggable
             onDragStart={(e) => {
-              e.dataTransfer.setData("text/openkraken-branch", br.name);
+              e.dataTransfer.setData("text/tako-branch", br.name);
             }}
             onDragOver={(e) => {
-              if (e.dataTransfer.types.includes("text/openkraken-branch")) {
+              if (e.dataTransfer.types.includes("text/tako-branch")) {
                 e.preventDefault();
               }
             }}
             onDrop={(e) => {
-              const source = e.dataTransfer.getData("text/openkraken-branch");
+              const source = e.dataTransfer.getData("text/tako-branch");
               if (source && source !== br.name) {
                 e.preventDefault();
                 setDragDropChoice({ source, target: br.name, x: e.clientX, y: e.clientY });

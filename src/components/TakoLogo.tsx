@@ -1,16 +1,16 @@
 import React from "react";
 
-interface OpenKrakenLogoProps {
+interface TakoLogoProps {
   size?: number;
   bare?: boolean;
   className?: string;
 }
 
 /**
- * Branching Kraken logo: minimalist geometric kraken dome whose curved
+ * Branching Octopus logo: minimalist geometric octopus mantle whose curved
  * tentacles double as Git commit graph rails terminating in glowing nodes.
  */
-export const OpenKrakenLogo: React.FC<OpenKrakenLogoProps> = ({
+export const TakoLogo: React.FC<TakoLogoProps> = ({
   size = 24,
   bare = false,
   className = "",
@@ -27,7 +27,7 @@ export const OpenKrakenLogo: React.FC<OpenKrakenLogoProps> = ({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
-      aria-label="OpenKraken logo"
+      aria-label="Tako logo"
     >
       <defs>
         <linearGradient id={gradId} x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
@@ -57,7 +57,7 @@ export const OpenKrakenLogo: React.FC<OpenKrakenLogoProps> = ({
         </>
       )}
 
-      {/* Kraken Dome */}
+      {/* Octopus Mantle */}
       <path
         d="M17.5 28C17.5 18.8 23.9 12 32 12C40.1 12 46.5 18.8 46.5 28C46.5 32.5 44.1 35.6 40.6 36.8C38 37.7 35.2 38 32 38C28.8 38 26 37.7 23.4 36.8C19.9 35.6 17.5 32.5 17.5 28Z"
         fill={`url(#${gradId})`}

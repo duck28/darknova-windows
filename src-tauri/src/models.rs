@@ -278,7 +278,7 @@ fn default_avatar_type() -> String {
 }
 
 fn default_avatar_creature() -> String {
-    "kraken".to_string()
+    "octopus".to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

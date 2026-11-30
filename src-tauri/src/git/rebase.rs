@@ -82,7 +82,7 @@ pub async fn start_interactive_rebase_with_helper(
     profile: Option<&ProfileConfig>,
     helper_exe: &Path,
 ) -> Result<RebaseResult, String> {
-    let temp_dir = std::env::temp_dir().join(format!("openkraken-rebase-{}", uuid::Uuid::new_v4()));
+    let temp_dir = std::env::temp_dir().join(format!("tako-rebase-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&temp_dir).map_err(|e| e.to_string())?;
 
     let (todo_content, messages) = build_todo_and_messages(steps);
@@ -155,7 +155,7 @@ pub async fn start_interactive_rebase_with_helper(
     }
 }
 
-/// Invoked when `openkraken` is launched by Git with `--git-seq-editor` or `--git-msg-editor`.
+/// Invoked when `tako` is launched by Git with `--git-seq-editor` or `--git-msg-editor`.
 /// Returns `Some(exit_code)` if handled as a helper, or `None` to launch the normal GUI.
 pub fn maybe_handle_git_editor_cli(args: &[String]) -> Option<i32> {
     if args.len() >= 4 && args[1] == "--git-seq-editor" {
@@ -164,7 +164,7 @@ pub fn maybe_handle_git_editor_cli(args: &[String]) -> Option<i32> {
         return match std::fs::read_to_string(src).and_then(|c| std::fs::write(dst, c)) {
             Ok(_) => Some(0),
             Err(e) => {
-                eprintln!("openkraken --git-seq-editor error: {}", e);
+                eprintln!("tako --git-seq-editor error: {}", e);
                 Some(1)
             }
         };
@@ -182,7 +182,7 @@ pub fn maybe_handle_git_editor_cli(args: &[String]) -> Option<i32> {
                         serde_json::to_string(&queue).unwrap_or_else(|_| "[]".to_string()),
                     );
                     if let Err(e) = std::fs::write(dst, next) {
-                        eprintln!("openkraken --git-msg-editor write error: {}", e);
+                        eprintln!("tako --git-msg-editor write error: {}", e);
                         return Some(1);
                     }
                 }

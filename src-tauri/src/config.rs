@@ -21,7 +21,7 @@ impl Default for AppConfig {
                 name: "Default Profile".to_string(),
                 avatar_color: "#1fb59b".to_string(),
                 avatar_type: "creature".to_string(),
-                avatar_creature: "kraken".to_string(),
+                avatar_creature: "octopus".to_string(),
                 avatar_photo: String::new(),
                 git_name: String::new(),
                 git_email: String::new(),
@@ -50,7 +50,7 @@ impl ConfigStore {
     pub fn new() -> Self {
         let dir = dirs::config_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("openkraken");
+            .join("tako");
         let _ = fs::create_dir_all(&dir);
         let path = dir.join("config.json");
         let config = if path.exists() {

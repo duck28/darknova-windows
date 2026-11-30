@@ -378,12 +378,12 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   setContextMenu({ commit: c, x: e.clientX, y: e.clientY });
                 }}
                 onDragOver={(e) => {
-                  if (e.dataTransfer.types.includes("text/openkraken-branch")) {
+                  if (e.dataTransfer.types.includes("text/tako-branch")) {
                     e.preventDefault();
                   }
                 }}
                 onDrop={(e) => {
-                  const sourceBranch = e.dataTransfer.getData("text/openkraken-branch");
+                  const sourceBranch = e.dataTransfer.getData("text/tako-branch");
                   if (sourceBranch) {
                     e.preventDefault();
                     setDropPrompt({ sourceBranch, targetCommit: c, x: e.clientX, y: e.clientY });
@@ -446,7 +446,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                           draggable={pill.kind === "local" || pill.kind === "synced"}
                           onDragStart={(e) => {
                             if (pill.branchTarget) {
-                              e.dataTransfer.setData("text/openkraken-branch", pill.branchTarget);
+                              e.dataTransfer.setData("text/tako-branch", pill.branchTarget);
                             }
                           }}
                           onDoubleClick={(e) => {

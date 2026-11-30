@@ -127,7 +127,7 @@ jobs:
             "${API_BASE}/tags/${TAG}")"
 
           if [ "$HTTP_CODE" = "404" ]; then
-            PAYLOAD="$(python3 -c 'import json,sys; t=sys.argv[1]; print(json.dumps({"tag_name":t,"name":f"OpenKraken for Windows {t}","body":f"Windows NSIS installer for OpenKraken {t}.\n\n- `OpenKraken_*_x64-setup.exe` — Windows x64 NSIS installer\n\nThe installer is unsigned, so Windows SmartScreen may prompt on first run.\nVerify your download against `SHA256SUMS.txt` (`Get-FileHash <file>` in PowerShell).","draft":False,"prerelease":False}))' "$TAG")"
+            PAYLOAD="$(python3 -c 'import json,sys; t=sys.argv[1]; print(json.dumps({"tag_name":t,"name":f"Tako for Windows {t}","body":f"Windows NSIS installer for Tako {t}.\n\n- `Tako_*_x64-setup.exe` — Windows x64 NSIS installer\n\nThe installer is unsigned, so Windows SmartScreen may prompt on first run.\nVerify your download against `SHA256SUMS.txt` (`Get-FileHash <file>` in PowerShell).","draft":False,"prerelease":False}))' "$TAG")"
             curl --fail-with-body -sS -X POST \
               -H "Authorization: token ${GITEA_TOKEN}" \
               -H "Content-Type: application/json" \

@@ -66,7 +66,7 @@ pub async fn share_patch_gist(
     }
     let client = reqwest::Client::new();
     let body = json!({
-        "description": if description.trim().is_empty() { "OpenKraken Patch" } else { description.trim() },
+        "description": if description.trim().is_empty() { "Tako Patch" } else { description.trim() },
         "public": public,
         "files": {
             filename: {
@@ -77,7 +77,7 @@ pub async fn share_patch_gist(
 
     let resp = client
         .post("https://api.github.com/gists")
-        .header("User-Agent", "OpenKraken")
+        .header("User-Agent", "Tako")
         .header("Accept", "application/vnd.github+json")
         .bearer_auth(token.trim())
         .json(&body)
@@ -112,7 +112,7 @@ pub async fn fetch_patch_from_url(url: &str, token: Option<&str>) -> Result<Stri
             let api_url = format!("https://api.github.com/gists/{}", gist_id);
             let mut req = client
                 .get(&api_url)
-                .header("User-Agent", "OpenKraken")
+                .header("User-Agent", "Tako")
                 .header("Accept", "application/vnd.github+json");
             if let Some(t) = token {
                 if !t.trim().is_empty() {
@@ -135,7 +135,7 @@ pub async fn fetch_patch_from_url(url: &str, token: Option<&str>) -> Result<Stri
         }
     }
 
-    let mut req = client.get(trimmed).header("User-Agent", "OpenKraken");
+    let mut req = client.get(trimmed).header("User-Agent", "Tako");
     if let Some(t) = token {
         if !t.trim().is_empty() {
             req = req.bearer_auth(t.trim());

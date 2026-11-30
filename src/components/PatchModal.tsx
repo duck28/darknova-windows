@@ -19,7 +19,7 @@ export const PatchModal: React.FC = () => {
   const [source, setSource] = useState<"unstaged" | "staged" | "all" | "commit">("all");
   const [patchText, setPatchText] = useState("");
   const [summary, setSummary] = useState("");
-  const [gistDesc, setGistDesc] = useState("OpenKraken shared patch");
+  const [gistDesc, setGistDesc] = useState("Tako shared patch");
   const [gistPublic, setGistPublic] = useState(false);
   const [sharedUrl, setSharedUrl] = useState<string | null>(null);
 
@@ -80,7 +80,7 @@ export const PatchModal: React.FC = () => {
       const res = await api.sharePatchGist(
         githubToken,
         gistDesc,
-        "openkraken.patch",
+        "tako.patch",
         patchText,
         gistPublic
       );

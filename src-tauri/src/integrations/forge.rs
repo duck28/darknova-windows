@@ -133,7 +133,7 @@ pub async fn list_pull_requests(
             );
             let mut req = client
                 .get(&url)
-                .header("User-Agent", "OpenKraken")
+                .header("User-Agent", "Tako")
                 .header("Accept", "application/vnd.github+json");
             if !token.is_empty() {
                 req = req.bearer_auth(token);
@@ -169,7 +169,7 @@ pub async fn list_pull_requests(
                 "https://{}/api/v4/projects/{}/merge_requests?state=opened&per_page=30",
                 forge.host, project
             );
-            let mut req = client.get(&url).header("User-Agent", "OpenKraken");
+            let mut req = client.get(&url).header("User-Agent", "Tako");
             if !token.is_empty() {
                 req = req.header("PRIVATE-TOKEN", token);
             }
@@ -207,7 +207,7 @@ pub async fn list_pull_requests(
                 "https://{}/api/v1/repos/{}/{}/pulls?state=open&limit=30",
                 host, forge.owner, forge.repo
             );
-            let mut req = client.get(&url).header("User-Agent", "OpenKraken");
+            let mut req = client.get(&url).header("User-Agent", "Tako");
             if !token.is_empty() {
                 req = req.header("Authorization", format!("token {}", token));
             }
@@ -266,7 +266,7 @@ pub async fn list_issues(
             );
             let mut req = client
                 .get(&url)
-                .header("User-Agent", "OpenKraken")
+                .header("User-Agent", "Tako")
                 .header("Accept", "application/vnd.github+json");
             if !token.is_empty() {
                 req = req.bearer_auth(token);
@@ -310,7 +310,7 @@ pub async fn list_issues(
                 "https://{}/api/v4/projects/{}/issues?state=opened&per_page=30",
                 forge.host, project
             );
-            let mut req = client.get(&url).header("User-Agent", "OpenKraken");
+            let mut req = client.get(&url).header("User-Agent", "Tako");
             if !token.is_empty() {
                 req = req.header("PRIVATE-TOKEN", token);
             }
@@ -355,7 +355,7 @@ pub async fn list_issues(
                 "https://{}/api/v1/repos/{}/{}/issues?state=open&type=issues&limit=30",
                 host, forge.owner, forge.repo
             );
-            let mut req = client.get(&url).header("User-Agent", "OpenKraken");
+            let mut req = client.get(&url).header("User-Agent", "Tako");
             if !token.is_empty() {
                 req = req.header("Authorization", format!("token {}", token));
             }
@@ -424,7 +424,7 @@ pub async fn create_pull_request(
             let url = format!("{}/repos/{}/{}/pulls", api_base, forge.owner, forge.repo);
             let resp = client
                 .post(&url)
-                .header("User-Agent", "OpenKraken")
+                .header("User-Agent", "Tako")
                 .header("Accept", "application/vnd.github+json")
                 .bearer_auth(&account.token)
                 .json(&serde_json::json!({
@@ -463,7 +463,7 @@ pub async fn create_pull_request(
             let url = format!("https://{}/api/v4/projects/{}/merge_requests", forge.host, project);
             let resp = client
                 .post(&url)
-                .header("User-Agent", "OpenKraken")
+                .header("User-Agent", "Tako")
                 .header("PRIVATE-TOKEN", &account.token)
                 .json(&serde_json::json!({
                     "title": title,
@@ -504,7 +504,7 @@ pub async fn create_pull_request(
             let url = format!("https://{}/api/v1/repos/{}/{}/pulls", host, forge.owner, forge.repo);
             let resp = client
                 .post(&url)
-                .header("User-Agent", "OpenKraken")
+                .header("User-Agent", "Tako")
                 .header("Authorization", format!("token {}", account.token))
                 .json(&serde_json::json!({
                     "title": title,

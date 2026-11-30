@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useAppStore } from "../store/useAppStore";
 import { useRepoStore } from "../store/useRepoStore";
-import { OpenKrakenLogo } from "./OpenKrakenLogo";
+import { TakoLogo } from "./TakoLogo";
 import { ProfileAvatar } from "./ProfileAvatar";
 
 export const TabBar: React.FC = () => {
@@ -65,16 +65,16 @@ export const TabBar: React.FC = () => {
         borderColor: "var(--border-subtle)",
       }}
     >
-      {/* OpenKraken Brand Emblem */}
+      {/* Tako Brand Emblem */}
       <button
         type="button"
         className="flex items-center gap-1.5 px-1.5 py-1 rounded mr-0.5 cursor-pointer gk-hover shrink-0"
         onClick={() => setMainView("new-tab")}
-        title="OpenKraken Home / New Tab"
+        title="Tako Home / New Tab"
       >
-        <OpenKrakenLogo size={22} />
+        <TakoLogo size={22} />
         <span className="font-semibold text-xs tracking-tight hidden lg:inline">
-          OpenKraken
+          Tako
         </span>
       </button>
 

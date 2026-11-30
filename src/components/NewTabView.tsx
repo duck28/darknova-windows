@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
-import { OpenKrakenLogo } from "./OpenKrakenLogo";
+import { TakoLogo } from "./TakoLogo";
 
 export const NewTabView: React.FC = () => {
   const { config, openRepoTab, setMainView, setOpenWorkspaceModalOpen, addToast } = useAppStore();
@@ -69,9 +69,9 @@ export const NewTabView: React.FC = () => {
         {/* Hero */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3.5">
-            <OpenKrakenLogo size={48} />
+            <TakoLogo size={48} />
             <div>
-              <h1 className="text-xl font-bold tracking-tight">OpenKraken</h1>
+              <h1 className="text-xl font-bold tracking-tight">Tako</h1>
               <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
                 Free & Open-Source Git GUI — every feature included, no paywalls.
               </p>

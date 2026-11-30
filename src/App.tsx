@@ -49,7 +49,7 @@ class ErrorBoundary extends React.Component<
           style={{ backgroundColor: "var(--bg-app)", color: "var(--text-primary)" }}
         >
           <div className="text-base font-semibold" style={{ color: "var(--accent-red)" }}>
-            OpenKraken encountered a UI error
+            Tako encountered a UI error
           </div>
           <pre
             className="text-xs mono p-3 rounded border max-w-xl overflow-auto selectable"
@@ -252,7 +252,7 @@ const AppShell: React.FC = () => {
         className="w-full h-full flex items-center justify-center text-sm"
         style={{ backgroundColor: "var(--bg-app)", color: "var(--text-secondary)" }}
       >
-        Loading OpenKraken...
+        Loading Tako...
       </div>
     );
   }

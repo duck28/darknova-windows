@@ -174,7 +174,7 @@ export const SettingsModal: React.FC = () => {
           className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0"
           style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
         >
-          <h2 className="text-sm font-semibold truncate">OpenKraken Preferences & Integrations</h2>
+          <h2 className="text-sm font-semibold truncate">Tako Preferences & Integrations</h2>
           <button onClick={() => setSettingsOpen(false)} className="p-1 rounded gk-hover cursor-pointer shrink-0">
             <X size={16} />
           </button>
@@ -326,7 +326,7 @@ export const SettingsModal: React.FC = () => {
                     <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
                       {SEA_CREATURES.map((creature) => {
                         const isSel =
-                          (activeProfile.avatarCreature || "kraken") === creature.id;
+                          (activeProfile.avatarCreature || "octopus") === creature.id;
                         return (
                           <button
                             key={creature.id}

@@ -1,6 +1,6 @@
-# OpenKraken
+# Tako for Git™ — Windows
 
-**OpenKraken** is a free, open-source (MIT) desktop Git client built with **Tauri v2 (Rust)** and **React + TypeScript**, with a multi-colored commit graph, visual merge and rebase tools, and every feature included—no paywalls, no account, no telemetry.
+**Tako** is a free, open-source (MIT) desktop Git client built with **Tauri v2 (Rust)** and **React + TypeScript**, with a multi-colored commit graph, visual merge and rebase tools, and every feature included—no paywalls, no account, no telemetry.
 
 ## Features
 
@@ -43,3 +43,7 @@ cd src-tauri && cargo test
 
 ## License
 MIT — see [LICENSE](LICENSE).
+
+---
+
+Git™ is a trademark of Software Freedom Conservancy. Tako is an independent project and is not affiliated with or endorsed by the Git project.

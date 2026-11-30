@@ -1028,5 +1028,5 @@ pub fn run() {
             pty_kill,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running OpenKraken");
+        .expect("error while running Tako");
 }

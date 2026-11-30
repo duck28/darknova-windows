@@ -2,8 +2,8 @@
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if let Some(code) = openkraken_lib::git::rebase::maybe_handle_git_editor_cli(&args) {
+    if let Some(code) = tako_lib::git::rebase::maybe_handle_git_editor_cli(&args) {
         std::process::exit(code);
     }
-    openkraken_lib::run();
+    tako_lib::run();
 }

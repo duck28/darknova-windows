@@ -9,8 +9,8 @@ export interface SeaCreatureDef {
 
 export const SEA_CREATURES: SeaCreatureDef[] = [
   {
-    id: "kraken",
-    label: "Kraken",
+    id: "octopus",
+    label: "Octopus",
     renderSvg: (size) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         <path
@@ -162,7 +162,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
 }) => {
   const bgColor = profile?.avatarColor || "#1fb59b";
   const avatarType = profile?.avatarType || "creature";
-  const creatureId = profile?.avatarCreature || "kraken";
+  const creatureId = profile?.avatarCreature || "octopus";
   const photo = profile?.avatarPhoto || "";
 
   if (avatarType === "photo" && photo) {

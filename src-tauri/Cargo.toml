@@ -1,13 +1,13 @@
 [package]
-name = "openkraken"
+name = "tako"
 version = "0.1.0"
 description = "Free and open-source desktop Git client"
-authors = ["OpenKraken Contributors"]
+authors = ["Tako Contributors"]
 license = "MIT"
 edition = "2021"
 
 [lib]
-name = "openkraken_lib"
+name = "tako_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
