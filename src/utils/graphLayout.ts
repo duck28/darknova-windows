@@ -1,14 +1,19 @@
 import type { CommitInfo } from "../types/git";
 
+/**
+ * Lane colours: lane 0 (the main line) is the foreground colour of the active
+ * theme, then seven muted hues that read on both black and near-white.
+ * Values are CSS colours, so render them via `style` (fill/stroke/border).
+ */
 export const GRAPH_PALETTE = [
-  "#26c6da", // Teal/Cyan
-  "#a87ffb", // Purple
-  "#ff9f43", // Orange
-  "#4cd964", // Green
-  "#f368e0", // Pink
-  "#54a0ff", // Blue
-  "#feca57", // Yellow
-  "#ff6b6b", // Coral Red
+  "var(--graph-lane-0)",
+  "#7aa2f7",
+  "#bb9af7",
+  "#9ece6a",
+  "#e0af68",
+  "#f7768e",
+  "#7dcfff",
+  "#c0caf5",
 ];
 
 export interface GraphEdge {
@@ -242,6 +247,28 @@ export function computeCommitGraphLayout(
   }
 
   return { rows, maxLanes };
+}
+
+/**
+ * SVG path for a graph edge: straight lines only, no curves. Same-lane edges
+ * are a single vertical segment. Lane changes leave the child node on a 45°
+ * diagonal and then run vertically down the target lane. If the lane distance
+ * is wider than one row, the diagonal flattens so it still lands within the
+ * next row and never crosses another row's node.
+ */
+export function graphEdgePath(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  rowHeight: number
+): string {
+  if (x1 === x2 || y2 <= y1) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  const dx = Math.abs(x2 - x1);
+  const dy = Math.min(y2 - y1, Math.max(dx, 1), rowHeight);
+  const bendY = y1 + dy;
+  if (bendY >= y2) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  return `M ${x1} ${y1} L ${x2} ${bendY} L ${x2} ${y2}`;
 }
 
 export function formatRelativeTime(unixSeconds: number): string {

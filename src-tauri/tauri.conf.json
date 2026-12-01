@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Tako",
-  "version": "0.1.0",
-  "identifier": "com.roland-matuz.tako",
+  "productName": "Darknova",
+  "version": "0.2.0",
+  "identifier": "com.roland-matuz.darknova",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Tako",
+        "title": "Darknova",
         "width": 1440,
         "height": 900,
         "minWidth": 760,
@@ -33,6 +33,11 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "wix": {
+        "upgradeCode": "DD5E3CC6-5D2C-4303-B7AF-092AF5F9E81F"
+      }
+    }
   }
 }

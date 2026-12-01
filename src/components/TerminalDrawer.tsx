@@ -6,6 +6,20 @@ import "@xterm/xterm/css/xterm.css";
 import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
 
+/** Reads the xterm colours from the active theme tokens. */
+function readXtermTheme() {
+  const styles = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) =>
+    styles.getPropertyValue(name).trim() || fallback;
+  return {
+    background: read("--xterm-bg", "#000000"),
+    foreground: read("--xterm-fg", "#ffffff"),
+    cursor: read("--xterm-cursor", "#ffffff"),
+    cursorAccent: read("--xterm-bg", "#000000"),
+    selectionBackground: read("--xterm-selection", "rgba(255, 255, 255, 0.25)"),
+  };
+}
+
 interface TermTab {
   localId: string;
   ptyId: string | null;
@@ -74,16 +88,12 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
       const container = containersRef.current[tab.localId];
       if (!container || instancesRef.current[tab.localId]) continue;
 
-      const styles = getComputedStyle(document.documentElement);
       const term = new Terminal({
-        fontSize: 12.5,
+        fontSize: 12,
         fontFamily: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
         cursorBlink: true,
-        theme: {
-          background: styles.getPropertyValue("--xterm-bg").trim() || "#12151b",
-          foreground: styles.getPropertyValue("--xterm-fg").trim() || "#e2e8f0",
-          cursor: styles.getPropertyValue("--xterm-cursor").trim() || "#1fb59b",
-        },
+        cursorStyle: "block",
+        theme: readXtermTheme(),
       });
       const fit = new FitAddon();
       term.loadAddon(fit);
@@ -117,12 +127,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
 
   // Refit on height/width/theme/tab changes
   useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const nextTheme = {
-      background: styles.getPropertyValue("--xterm-bg").trim() || "#12151b",
-      foreground: styles.getPropertyValue("--xterm-fg").trim() || "#e2e8f0",
-      cursor: styles.getPropertyValue("--xterm-cursor").trim() || "#1fb59b",
-    };
+    const nextTheme = readXtermTheme();
     for (const inst of Object.values(instancesRef.current)) {
       inst.term.options.theme = nextTheme;
     }
@@ -176,27 +181,24 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
       style={{
         height,
         backgroundColor: "var(--xterm-bg)",
-        borderColor: "var(--border-default)",
+        borderColor: "var(--line-strong)",
       }}
       className="w-full border-t flex flex-col shrink-0"
     >
       {/* Terminal Tab Header */}
       <div
-        className="h-8 px-2 flex items-center justify-between gap-2 border-b shrink-0 min-w-0"
-        style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+        className="h-8 pl-2 pr-1 flex items-stretch justify-between gap-2 border-b shrink-0 min-w-0"
+        style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
       >
-        <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto no-scrollbar">
+        <div className="flex items-stretch gap-3 flex-1 min-w-0 overflow-x-auto no-scrollbar">
+          <span className="dn-label self-center shrink-0">Terminal</span>
           {tabs.map((tab) => {
             const active = tab.localId === activeLocalId;
             return (
               <div
                 key={tab.localId}
                 onClick={() => setActiveLocalId(tab.localId)}
-                className="flex items-center gap-1.5 px-2.5 h-6 rounded text-xs cursor-pointer shrink-0 gk-hover"
-                style={{
-                  backgroundColor: active ? "var(--bg-elevated)" : "transparent",
-                  color: active ? "var(--accent-teal)" : "var(--text-secondary)",
-                }}
+                className={`dn-tab shrink-0 ${active ? "active" : ""}`}
               >
                 <TerminalIcon size={12} />
                 <span>{tab.title}</span>
@@ -205,7 +207,8 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
                     e.stopPropagation();
                     closeTab(tab.localId);
                   }}
-                  className="opacity-60 hover:opacity-100 cursor-pointer"
+                  className="dn-icon-btn w-4 h-4 opacity-60 hover:opacity-100"
+                  title="Close terminal tab"
                 >
                   <X size={11} />
                 </button>
@@ -214,7 +217,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
           })}
           <button
             onClick={createTab}
-            className="p-1 rounded gk-hover cursor-pointer shrink-0"
+            className="dn-icon-btn w-6 h-6 self-center shrink-0"
             title="New Terminal Tab"
           >
             <Plus size={13} />
@@ -223,7 +226,7 @@ export const TerminalDrawer: React.FC<{ height: number }> = ({ height }) => {
 
         <button
           onClick={() => setTerminalOpen(false)}
-          className="p-1 rounded gk-hover cursor-pointer shrink-0"
+          className="dn-icon-btn w-6 h-6 self-center shrink-0"
           title="Hide Terminal"
         >
           <X size={14} />

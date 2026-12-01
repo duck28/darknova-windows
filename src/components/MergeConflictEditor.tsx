@@ -119,20 +119,23 @@ export const MergeConflictEditor: React.FC = () => {
   return (
     <div
       className="flex-1 h-full flex flex-col overflow-hidden min-w-0"
-      style={{ backgroundColor: "var(--bg-canvas)" }}
+      style={{ backgroundColor: "var(--bg)" }}
     >
       {/* Top Action Bar */}
       <div
         className="min-h-11 py-1.5 px-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
-        style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+        style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0" style={{ backgroundColor: "var(--accent-amber)", color: "#000" }}>
-            3-Way Merge
+          <span
+            className="dn-label px-1.5 h-5 flex items-center shrink-0 border"
+            style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
+          >
+            3-way merge
           </span>
           <span className="mono text-xs font-semibold truncate" title={conflictData.path}>{conflictData.path}</span>
-          <span className="text-xs shrink-0" style={{ color: "var(--text-secondary)" }}>
-            ({resolvedCount}/{conflictData.blocks.length})
+          <span className="mono text-[11px] shrink-0" style={{ color: "var(--muted)" }}>
+            {resolvedCount}/{conflictData.blocks.length}
           </span>
         </div>
 
@@ -141,20 +144,18 @@ export const MergeConflictEditor: React.FC = () => {
             <div className="flex items-center gap-0.5 mr-1">
               <button
                 onClick={() => setActiveBlockIdx((i) => Math.max(0, i - 1))}
-                className="gk-btn p-1"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                className="dn-btn p-1"
               >
                 <ChevronLeft size={13} />
               </button>
-              <span className="text-[11px] px-1">
+              <span className="mono text-[11px] px-1">
                 {activeBlockIdx + 1}/{conflictData.blocks.length}
               </span>
               <button
                 onClick={() =>
                   setActiveBlockIdx((i) => Math.min(conflictData.blocks.length - 1, i + 1))
                 }
-                className="gk-btn p-1"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                className="dn-btn p-1"
               >
                 <ChevronRight size={13} />
               </button>
@@ -163,22 +164,19 @@ export const MergeConflictEditor: React.FC = () => {
 
           <button
             onClick={() => applyAll("ours")}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+            className="dn-btn px-2"
           >
-            All Current
+            All current
           </button>
           <button
             onClick={() => applyAll("theirs")}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+            className="dn-btn px-2"
           >
-            All Incoming
+            All incoming
           </button>
           <button
             onClick={() => applyAll("both")}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+            className="dn-btn px-2"
           >
             Both
           </button>
@@ -186,16 +184,14 @@ export const MergeConflictEditor: React.FC = () => {
           <button
             disabled={saving}
             onClick={handleSave}
-            className="gk-btn px-3 py-1 text-xs font-semibold"
-            style={{ backgroundColor: "var(--accent-green)", color: "#fff" }}
+            className="dn-btn dn-btn-primary px-3"
           >
-            <Check size={13} /> {saving ? "Saving..." : "Save & Mark Resolved"}
+            <Check size={13} /> {saving ? "Saving..." : "Save & mark resolved"}
           </button>
 
           <button
             onClick={closeCenterOverlay}
-            className="gk-btn p-1"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+            className="dn-btn p-1"
             title="Cancel"
           >
             <X size={14} />
@@ -204,14 +200,17 @@ export const MergeConflictEditor: React.FC = () => {
       </div>
 
       {/* Top Split: Current (Ours) vs Incoming (Theirs) */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-y lg:divide-y-0 overflow-hidden" style={{ borderColor: "var(--border-default)" }}>
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-y lg:divide-y-0 divide-[var(--line)] overflow-hidden">
         {/* Left: Ours */}
         <div className="flex flex-col min-w-0 min-h-0 overflow-hidden">
           <div
-            className="px-3 py-1.5 text-xs font-semibold border-b flex items-center justify-between"
-            style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)", color: "var(--accent-teal)" }}
+            className="px-3 h-8 border-b flex items-center gap-2 min-w-0"
+            style={{ backgroundColor: "var(--panel)", borderColor: "var(--line)" }}
           >
-            <span>Current ({conflictData.oursLabel})</span>
+            <span className="dn-label shrink-0">Current</span>
+            <span className="mono text-[11px] truncate" style={{ color: "var(--soft)" }}>
+              {conflictData.oursLabel}
+            </span>
           </div>
           <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-3">
             {conflictData.blocks.map((block) => {
@@ -219,23 +218,26 @@ export const MergeConflictEditor: React.FC = () => {
               return (
                 <div
                   key={`ours-${block.index}`}
-                  className="rounded border overflow-hidden"
+                  className="border overflow-hidden"
                   style={{
-                    borderColor: checked ? "var(--accent-teal)" : "var(--border-default)",
-                    backgroundColor: checked ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
+                    borderColor: checked ? "var(--fg)" : "var(--line-strong)",
+                    backgroundColor: checked ? "var(--selection)" : "transparent",
                   }}
                 >
                   <label
-                    className="flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold cursor-pointer border-b"
-                    style={{ borderColor: "var(--border-subtle)" }}
+                    className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer border-b"
+                    style={{ borderColor: "var(--line)" }}
                   >
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSide(block.index, "ours")}
                       />
-                      Conflict #{block.index + 1} — Take Current
+                      <span className="mono" style={{ color: "var(--muted)" }}>
+                        {String(block.index + 1).padStart(2, "0")}
+                      </span>
+                      Take current
                     </span>
                   </label>
                   <pre className="p-2 m-0 mono text-xs whitespace-pre overflow-x-auto">
@@ -250,10 +252,13 @@ export const MergeConflictEditor: React.FC = () => {
         {/* Right: Theirs */}
         <div className="flex flex-col min-w-0 min-h-0 overflow-hidden">
           <div
-            className="px-3 py-1.5 text-xs font-semibold border-b flex items-center justify-between"
-            style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)", color: "var(--accent-purple)" }}
+            className="px-3 h-8 border-b flex items-center gap-2 min-w-0"
+            style={{ backgroundColor: "var(--panel)", borderColor: "var(--line)" }}
           >
-            <span>Incoming ({conflictData.theirsLabel})</span>
+            <span className="dn-label shrink-0">Incoming</span>
+            <span className="mono text-[11px] truncate" style={{ color: "var(--soft)" }}>
+              {conflictData.theirsLabel}
+            </span>
           </div>
           <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-3">
             {conflictData.blocks.map((block) => {
@@ -261,23 +266,26 @@ export const MergeConflictEditor: React.FC = () => {
               return (
                 <div
                   key={`theirs-${block.index}`}
-                  className="rounded border overflow-hidden"
+                  className="border overflow-hidden"
                   style={{
-                    borderColor: checked ? "var(--accent-purple)" : "var(--border-default)",
-                    backgroundColor: checked ? "var(--accent-purple-soft)" : "var(--bg-elevated)",
+                    borderColor: checked ? "var(--fg)" : "var(--line-strong)",
+                    backgroundColor: checked ? "var(--selection)" : "transparent",
                   }}
                 >
                   <label
-                    className="flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold cursor-pointer border-b"
-                    style={{ borderColor: "var(--border-subtle)" }}
+                    className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer border-b"
+                    style={{ borderColor: "var(--line)" }}
                   >
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSide(block.index, "theirs")}
                       />
-                      Conflict #{block.index + 1} — Take Incoming
+                      <span className="mono" style={{ color: "var(--muted)" }}>
+                        {String(block.index + 1).padStart(2, "0")}
+                      </span>
+                      Take incoming
                     </span>
                   </label>
                   <pre className="p-2 m-0 mono text-xs whitespace-pre overflow-x-auto">
@@ -291,19 +299,15 @@ export const MergeConflictEditor: React.FC = () => {
       </div>
 
       {/* Bottom: Live Editable Output */}
-      <div className="h-[38%] min-h-[130px] border-t flex flex-col shrink-0" style={{ borderColor: "var(--border-default)" }}>
+      <div className="h-[38%] min-h-[130px] border-t flex flex-col shrink-0" style={{ borderColor: "var(--line-strong)" }}>
         <div
-          className="px-3 py-1 text-xs font-semibold border-b flex items-center justify-between"
-          style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+          className="px-3 h-8 border-b flex items-center justify-between"
+          style={{ backgroundColor: "var(--panel)", borderColor: "var(--line)" }}
         >
-          <span>Output (Editable Result)</span>
+          <span className="dn-label">Output · editable</span>
           {manualOverride !== null && (
-            <button
-              onClick={() => setManualOverride(null)}
-              className="text-[11px] underline cursor-pointer"
-              style={{ color: "var(--accent-teal)" }}
-            >
-              Reset to block selections
+            <button onClick={() => setManualOverride(null)} className="dn-btn px-2 h-6 min-h-0">
+              Reset to selections
             </button>
           )}
         </div>
@@ -312,7 +316,7 @@ export const MergeConflictEditor: React.FC = () => {
           onChange={(e) => setManualOverride(e.target.value)}
           spellCheck={false}
           className="flex-1 w-full p-3 mono text-xs outline-none resize-none selectable"
-          style={{ backgroundColor: "var(--bg-input)", color: "var(--text-primary)" }}
+          style={{ backgroundColor: "var(--bg)", color: "var(--fg)" }}
         />
       </div>
     </div>

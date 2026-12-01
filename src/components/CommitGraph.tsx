@@ -16,7 +16,7 @@ import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
 import { useRepoStore } from "../store/useRepoStore";
 import type { CommitInfo, RefLabel } from "../types/git";
-import { computeCommitGraphLayout, formatRelativeTime } from "../utils/graphLayout";
+import { computeCommitGraphLayout, formatRelativeTime, graphEdgePath } from "../utils/graphLayout";
 import type { ActiveActionModal } from "./ActionDialogs";
 
 const ROW_HEIGHT = 28;
@@ -255,15 +255,14 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
         setScrollTop(el.scrollTop);
       }}
       className="flex-1 h-full overflow-y-auto overflow-x-hidden relative outline-none"
-      style={{ backgroundColor: "var(--bg-canvas)" }}
+      style={{ backgroundColor: "var(--bg)" }}
     >
       {/* Column Header */}
       <div
-        className="sticky top-0 z-10 flex items-center h-7 px-3 text-[11px] font-semibold uppercase tracking-wider border-b"
+        className="dn-label sticky top-0 z-10 flex items-center h-7 px-3 border-b"
         style={{
-          backgroundColor: "var(--bg-chrome)",
-          borderColor: "var(--border-subtle)",
-          color: "var(--text-muted)",
+          backgroundColor: "var(--bg)",
+          borderColor: "var(--line)",
         }}
       >
         <div style={{ width: graphColWidth }} className="shrink-0">
@@ -276,9 +275,10 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
       </div>
 
       {layout.rows.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-64 gap-2" style={{ color: "var(--text-muted)" }}>
-          <GitCommit size={28} />
-          <div className="text-sm">No commits yet in this repository</div>
+        <div className="flex flex-col items-center justify-center h-64 gap-3" style={{ color: "var(--muted)" }}>
+          <GitCommit size={24} />
+          <div className="dn-display text-3xl">No commits yet</div>
+          <div className="text-xs">Stage some changes and make the first commit.</div>
         </div>
       ) : (
         <div style={{ height: totalHeight, position: "relative" }}>
@@ -288,24 +288,18 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
             height={totalHeight}
             className="absolute left-0 top-0 pointer-events-none"
           >
-            {visibleEdges.map((edge) => {
-              const midY = (edge.y1 + edge.y2) / 2;
-              const d =
-                edge.x1 === edge.x2
-                  ? `M ${edge.x1} ${edge.y1} L ${edge.x2} ${edge.y2}`
-                  : `M ${edge.x1} ${edge.y1} C ${edge.x1} ${midY}, ${edge.x2} ${midY}, ${edge.x2} ${edge.y2}`;
-              return (
-                <path
-                  key={edge.key}
-                  d={d}
-                  fill="none"
-                  stroke={edge.color}
-                  strokeWidth={2}
-                  strokeDasharray={edge.isDashed ? "4 3" : undefined}
-                  strokeLinecap="round"
-                />
-              );
-            })}
+            {visibleEdges.map((edge) => (
+              <path
+                key={edge.key}
+                d={graphEdgePath(edge.x1, edge.y1, edge.x2, edge.y2, ROW_HEIGHT)}
+                fill="none"
+                style={{ stroke: edge.color }}
+                strokeWidth={1.5}
+                strokeDasharray={edge.isDashed ? "3 3" : undefined}
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
+              />
+            ))}
           </svg>
 
           {/* Virtualized Rows */}
@@ -323,36 +317,38 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   style={{
                     top,
                     height: ROW_HEIGHT,
-                    backgroundColor: isSelected ? "var(--accent-teal-soft)" : "transparent",
+                    backgroundColor: "transparent",
                   }}
-                  className="absolute left-0 right-0 flex items-center px-3 cursor-pointer gk-hover border-b border-transparent"
+                  className={`absolute left-0 right-0 flex items-center px-3 cursor-pointer dn-hover ${
+                    isSelected ? "dn-selected" : ""
+                  }`}
                 >
                   <svg
                     width={graphColWidth}
                     height={ROW_HEIGHT}
                     className="shrink-0 -ml-3 mr-1 pointer-events-none"
                   >
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={5}
-                      fill="var(--bg-canvas)"
-                      stroke={row.color}
-                      strokeWidth={2}
-                      strokeDasharray="2.5 2"
+                    <rect
+                      x={cx - 5}
+                      y={cy - 5}
+                      width={10}
+                      height={10}
+                      style={{ fill: "var(--bg)", stroke: row.color }}
+                      strokeWidth={1.5}
+                      strokeDasharray="2 2"
                     />
                   </svg>
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     <span
-                      className="px-1.5 py-0.2 rounded text-[11px] font-semibold mono shrink-0"
+                      className="px-1.5 text-[11px] leading-[16px] font-semibold mono shrink-0 border"
                       style={{
-                        backgroundColor: "var(--accent-amber-soft)",
-                        color: "var(--accent-amber)",
+                        borderColor: "var(--warning)",
+                        color: "var(--warning)",
                       }}
                     >
                       // WIP
                     </span>
-                    <span className="text-xs italic truncate" style={{ color: "var(--text-secondary)" }}>
+                    <span className="text-xs truncate" style={{ color: "var(--soft)" }}>
                       {status?.conflicted.length
                         ? `${status.conflicted.length} conflicted file(s) — click to resolve`
                         : `${dirtyCount} uncommitted change(s) on ${status?.headBranch || "HEAD"}`}
@@ -378,12 +374,12 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   setContextMenu({ commit: c, x: e.clientX, y: e.clientY });
                 }}
                 onDragOver={(e) => {
-                  if (e.dataTransfer.types.includes("text/tako-branch")) {
+                  if (e.dataTransfer.types.includes("text/darknova-branch")) {
                     e.preventDefault();
                   }
                 }}
                 onDrop={(e) => {
-                  const sourceBranch = e.dataTransfer.getData("text/tako-branch");
+                  const sourceBranch = e.dataTransfer.getData("text/darknova-branch");
                   if (sourceBranch) {
                     e.preventDefault();
                     setDropPrompt({ sourceBranch, targetCommit: c, x: e.clientX, y: e.clientY });
@@ -392,9 +388,11 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 style={{
                   top,
                   height: ROW_HEIGHT,
-                  backgroundColor: isSelected ? "var(--bg-active)" : "transparent",
+                  backgroundColor: "transparent",
                 }}
-                className="absolute left-0 right-0 flex items-center px-3 cursor-pointer gk-hover"
+                className={`absolute left-0 right-0 flex items-center px-3 cursor-pointer dn-hover ${
+                  isSelected ? "dn-selected" : ""
+                }`}
               >
                 {/* Node dot in graph column */}
                 <svg
@@ -403,25 +401,42 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   className="shrink-0 -ml-3 mr-1 pointer-events-none"
                 >
                   {c.isStash ? (
+                    // Stash: hollow square turned 45 degrees (a diamond, like the logo core)
+                    <rect
+                      x={cx - 4}
+                      y={cy - 4}
+                      width={8}
+                      height={8}
+                      transform={`rotate(45 ${cx} ${cy})`}
+                      style={{ fill: "var(--bg)", stroke: row.color }}
+                      strokeWidth={1.5}
+                    />
+                  ) : isHeadCommit ? (
+                    // HEAD: hollow square with a filled square core
+                    <>
+                      <rect
+                        x={cx - 5.5}
+                        y={cy - 5.5}
+                        width={11}
+                        height={11}
+                        style={{ fill: "var(--bg)", stroke: row.color }}
+                        strokeWidth={1.5}
+                      />
+                      <rect x={cx - 2} y={cy - 2} width={4} height={4} style={{ fill: row.color }} />
+                    </>
+                  ) : isMerge ? (
+                    // Merge: hollow square
                     <rect
                       x={cx - 4.5}
                       y={cy - 4.5}
                       width={9}
                       height={9}
-                      rx={2}
-                      fill="var(--bg-canvas)"
-                      stroke={row.color}
-                      strokeWidth={2}
+                      style={{ fill: "var(--bg)", stroke: row.color }}
+                      strokeWidth={1.5}
                     />
-                  ) : isHeadCommit ? (
-                    <>
-                      <circle cx={cx} cy={cy} r={6} fill="var(--bg-canvas)" stroke={row.color} strokeWidth={2.5} />
-                      <circle cx={cx} cy={cy} r={2.2} fill={row.color} />
-                    </>
-                  ) : isMerge ? (
-                    <circle cx={cx} cy={cy} r={5} fill="var(--bg-canvas)" stroke={row.color} strokeWidth={2} />
                   ) : (
-                    <circle cx={cx} cy={cy} r={4.2} fill={row.color} />
+                    // Normal commit: filled square
+                    <rect x={cx - 4} y={cy - 4} width={8} height={8} style={{ fill: row.color }} />
                   )}
                 </svg>
 
@@ -432,21 +447,14 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                     style={{ maxWidth: pillContainerMaxWidth }}
                   >
                     {pills.map((pill) => {
-                      const pillColor =
-                        pill.kind === "tag"
-                          ? "var(--accent-amber)"
-                          : pill.kind === "stash"
-                          ? "var(--accent-purple)"
-                          : pill.kind === "remote"
-                          ? "var(--accent-blue)"
-                          : row.color;
+                      const pillColor = row.color;
                       return (
                         <span
                           key={pill.key}
                           draggable={pill.kind === "local" || pill.kind === "synced"}
                           onDragStart={(e) => {
                             if (pill.branchTarget) {
-                              e.dataTransfer.setData("text/tako-branch", pill.branchTarget);
+                              e.dataTransfer.setData("text/darknova-branch", pill.branchTarget);
                             }
                           }}
                           onDoubleClick={(e) => {
@@ -460,11 +468,11 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                             }
                           }}
                           style={{
-                            borderColor: pillColor,
-                            backgroundColor: pill.isHead ? pillColor : "var(--bg-elevated)",
-                            color: pill.isHead ? "#0b1116" : "var(--text-primary)",
+                            borderColor: pill.isHead ? "var(--fg)" : pillColor,
+                            backgroundColor: pill.isHead ? "var(--fg)" : "transparent",
+                            color: pill.isHead ? "var(--bg)" : "var(--fg)",
                           }}
-                          className="inline-flex items-center gap-1 px-1.5 py-0 rounded text-[11px] font-medium border shrink-0 max-w-[130px]"
+                          className="mono inline-flex items-center gap-1 px-1.5 h-[18px] text-[11px] border shrink-0 max-w-[140px]"
                           title={pill.label}
                         >
                           {pill.kind === "synced" && (
@@ -491,7 +499,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                       <ShieldCheck
                         size={13}
                         className="shrink-0"
-                        style={{ color: "var(--accent-green)" }}
+                        style={{ color: "var(--success)" }}
                       />
                     </span>
                   )}
@@ -504,11 +512,15 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 {showAuthor && (
                   <div
                     className="w-36 flex items-center gap-1.5 shrink-0 pr-2 text-xs truncate"
-                    style={{ color: "var(--text-secondary)" }}
+                    style={{ color: "var(--soft)" }}
                   >
                     <span
-                      className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0"
-                      style={{ backgroundColor: "var(--bg-elevated)", color: row.color }}
+                      className="w-4 h-4 flex items-center justify-center text-[9px] font-bold shrink-0 border"
+                      style={{
+                        borderColor: row.color,
+                        color: row.color,
+                        fontFamily: "var(--font-display)",
+                      }}
                     >
                       {c.authorName.charAt(0).toUpperCase()}
                     </span>
@@ -519,8 +531,8 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 {/* Relative Date */}
                 {showDate && (
                   <div
-                    className="w-20 text-right shrink-0 text-[11px]"
-                    style={{ color: "var(--text-muted)" }}
+                    className="w-20 text-right shrink-0 text-[11px] mono"
+                    style={{ color: "var(--muted)" }}
                   >
                     {formatRelativeTime(c.authorTimestamp)}
                   </div>
@@ -535,7 +547,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                       addToast("info", `Copied SHA ${c.shortSha}`);
                     }}
                     className="w-16 text-right shrink-0 mono text-[11px] hover:underline"
-                    style={{ color: "var(--text-muted)" }}
+                    style={{ color: "var(--muted)" }}
                     title="Click to copy full SHA"
                   >
                     {c.shortSha}
@@ -555,13 +567,10 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
             style={{
               left: Math.max(8, Math.min(contextMenu.x, window.innerWidth - 248)),
               top: Math.max(8, Math.min(contextMenu.y, window.innerHeight - 368)),
-              backgroundColor: "var(--bg-modal)",
-              borderColor: "var(--border-default)",
-              boxShadow: "var(--shadow-popover)",
             }}
-            className="ok-animate-in fixed w-60 rounded-md border p-1.5 flex flex-col gap-0.5 text-xs"
+            className="dn-animate-in dn-surface fixed w-60 py-1 flex flex-col text-xs"
           >
-            <div className="px-2 py-1 text-[11px] mono truncate" style={{ color: "var(--text-muted)" }}>
+            <div className="px-3 py-1.5 text-[11px] mono truncate" style={{ color: "var(--muted)" }}>
               {contextMenu.commit.shortSha} — {contextMenu.commit.subject}
             </div>
             <button
@@ -570,7 +579,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   api.checkoutTarget(activeRepoPath!, contextMenu.commit.sha)
                 )
               }
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <GitCommit size={13} /> Checkout this commit
             </button>
@@ -580,7 +589,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 setContextMenu(null);
                 onOpenModal({ type: "branch", startPoint: sha });
               }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <GitBranch size={13} /> Create branch here...
             </button>
@@ -590,18 +599,18 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 setContextMenu(null);
                 onOpenModal({ type: "tag", targetSha: sha });
               }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <Tag size={13} /> Create tag here...
             </button>
-            <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
+            <div className="my-1 border-t" style={{ borderColor: "var(--line)" }} />
             <button
               onClick={() =>
                 runCommitAction("Cherry-pick", () =>
                   api.cherryPickCommit(activeRepoPath!, contextMenu.commit.sha)
                 )
               }
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <Sparkles size={13} /> Cherry-pick commit
             </button>
@@ -611,7 +620,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   api.revertCommit(activeRepoPath!, contextMenu.commit.sha)
                 )
               }
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <RotateCcw size={13} /> Revert commit
             </button>
@@ -621,19 +630,19 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 setContextMenu(null);
                 openInteractiveRebase(sha).catch((err) => addToast("error", String(err)));
               }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
-              style={{ color: "var(--accent-teal)" }}
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
+              style={{ color: "var(--fg)" }}
             >
               <GitBranch size={13} /> Interactive Rebase from here
             </button>
-            <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
+            <div className="my-1 border-t" style={{ borderColor: "var(--line)" }} />
             <button
               onClick={() =>
                 runCommitAction("Soft Reset", () =>
                   api.resetToCommit(activeRepoPath!, contextMenu.commit.sha, "soft")
                 )
               }
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               Reset current branch → Soft
             </button>
@@ -643,7 +652,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   api.resetToCommit(activeRepoPath!, contextMenu.commit.sha, "mixed")
                 )
               }
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               Reset current branch → Mixed
             </button>
@@ -655,18 +664,18 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                   );
                 }
               }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
-              style={{ color: "var(--accent-red)" }}
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
+              style={{ color: "var(--danger)" }}
             >
               Reset current branch → Hard
             </button>
-            <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
+            <div className="my-1 border-t" style={{ borderColor: "var(--line)" }} />
             <button
               onClick={() => {
                 setContextMenu(null);
                 setPatchModalOpen(true, "create");
               }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <FileDiff size={13} /> Create Patch...
             </button>
@@ -676,7 +685,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 addToast("info", `Copied ${contextMenu.commit.shortSha}`);
                 setContextMenu(null);
               }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded gk-hover text-left cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 dn-hover text-left cursor-pointer"
             >
               <Copy size={13} /> Copy Commit SHA
             </button>
@@ -692,13 +701,10 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
             style={{
               left: Math.max(8, Math.min(dropPrompt.x, window.innerWidth - 236)),
               top: Math.max(8, Math.min(dropPrompt.y, window.innerHeight - 136)),
-              backgroundColor: "var(--bg-modal)",
-              borderColor: "var(--border-default)",
-              boxShadow: "var(--shadow-popover)",
             }}
-            className="ok-animate-in fixed w-56 rounded-md border p-1.5 flex flex-col gap-0.5 text-xs"
+            className="dn-animate-in dn-surface fixed w-60 py-1 flex flex-col text-xs"
           >
-            <div className="px-2 py-1 text-[11px] truncate" style={{ color: "var(--text-muted)" }}>
+            <div className="px-3 py-1.5 text-[11px] mono truncate" style={{ color: "var(--muted)" }}>
               {dropPrompt.sourceBranch} → {dropPrompt.targetCommit.shortSha}
             </div>
             <button
@@ -710,7 +716,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 await refreshCore();
                 addToast("success", `Rebased ${sourceBranch} onto ${targetCommit.shortSha}`);
               }}
-              className="text-left px-2.5 py-1.5 rounded gk-hover cursor-pointer"
+              className="text-left px-3 py-1.5 dn-hover cursor-pointer"
             >
               Rebase {dropPrompt.sourceBranch} onto {dropPrompt.targetCommit.shortSha}
             </button>
@@ -721,8 +727,8 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ onOpenModal }) => {
                 await api.checkoutTarget(activeRepoPath!, sourceBranch);
                 await openInteractiveRebase(targetCommit.sha);
               }}
-              className="text-left px-2.5 py-1.5 rounded gk-hover cursor-pointer"
-              style={{ color: "var(--accent-teal)" }}
+              className="text-left px-3 py-1.5 dn-hover cursor-pointer"
+              style={{ color: "var(--fg)" }}
             >
               Interactive Rebase {dropPrompt.sourceBranch}
             </button>

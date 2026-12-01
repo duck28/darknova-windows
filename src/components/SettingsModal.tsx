@@ -149,11 +149,10 @@ export const SettingsModal: React.FC = () => {
     }
   };
 
-  const themes: { id: ThemeName; title: string; swatch: string }[] = [
-    { id: "dark", title: "Dark", swatch: "#1b1f27" },
-    { id: "midnight", title: "Midnight Neon", swatch: "#111626" },
-    { id: "light", title: "Light", swatch: "#f3f5f8" },
-    { id: "high-contrast", title: "High Contrast", swatch: "#000000" },
+  const themes: { id: ThemeName; title: string; detail: string }[] = [
+    { id: "system", title: "System", detail: "Follow the Windows light/dark setting" },
+    { id: "dark", title: "Dark", detail: "Black canvas, white type (default)" },
+    { id: "light", title: "Light", detail: "Near-white canvas, black type" },
   ];
 
   return (
@@ -163,19 +162,14 @@ export const SettingsModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ok-animate-in w-[820px] max-w-[94vw] h-[600px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
-        style={{
-          backgroundColor: "var(--bg-modal)",
-          borderColor: "var(--border-default)",
-          boxShadow: "var(--shadow-popover)",
-        }}
+        className="dn-animate-in dn-surface w-[820px] max-w-[94vw] h-[600px] max-h-[90vh] flex flex-col overflow-hidden"
       >
         <div
-          className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0"
-          style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+          className="pl-4 pr-2 h-12 border-b flex items-center justify-between gap-2 shrink-0"
+          style={{ borderColor: "var(--line)" }}
         >
-          <h2 className="text-sm font-semibold truncate">Tako Preferences & Integrations</h2>
-          <button onClick={() => setSettingsOpen(false)} className="p-1 rounded gk-hover cursor-pointer shrink-0">
+          <h2 className="dn-heading text-lg m-0 truncate">Preferences</h2>
+          <button onClick={() => setSettingsOpen(false)} className="dn-icon-btn w-8 h-8 shrink-0" title="Close">
             <X size={16} />
           </button>
         </div>
@@ -183,8 +177,8 @@ export const SettingsModal: React.FC = () => {
         <div className="flex-1 flex flex-col sm:flex-row overflow-hidden min-h-0">
           {/* Tabs: horizontal bar on narrow viewports, sidebar on wider */}
           <div
-            className="border-b sm:border-b-0 sm:border-r sm:w-44 p-2 flex flex-row sm:flex-col gap-1 shrink-0 overflow-x-auto no-scrollbar"
-            style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
+            className="border-b sm:border-b-0 sm:border-r sm:w-44 sm:py-2 flex flex-row sm:flex-col shrink-0 overflow-x-auto no-scrollbar"
+            style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
           >
             {[
               { id: "profiles" as const, icon: <User size={14} />, label: "Profiles" },
@@ -195,11 +189,10 @@ export const SettingsModal: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className="flex items-center gap-2 px-3 py-2 rounded text-xs font-medium text-left cursor-pointer shrink-0 gk-hover"
-                style={{
-                  backgroundColor: tab === item.id ? "var(--accent-teal-soft)" : "transparent",
-                  color: tab === item.id ? "var(--accent-teal)" : "var(--text-primary)",
-                }}
+                className={`flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer shrink-0 dn-hover ${
+                  tab === item.id ? "dn-selected" : ""
+                }`}
+                style={{ color: tab === item.id ? "var(--fg)" : "var(--soft)" }}
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -213,17 +206,16 @@ export const SettingsModal: React.FC = () => {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-semibold">Git Profiles</h3>
-                    <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                    <h3 className="dn-heading text-base m-0">Git profiles</h3>
+                    <p className="text-xs mt-1 mb-0" style={{ color: "var(--soft)" }}>
                       Isolate Git identity, SSH keys, GPG signing & theme per profile (work / personal / OSS).
                     </p>
                   </div>
                   <button
                     onClick={addProfile}
-                    className="gk-btn px-2.5 py-1.5 text-xs"
-                    style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                    className="dn-btn dn-btn-primary px-2.5"
                   >
-                    <Plus size={13} /> New Profile
+                    <Plus size={13} /> New profile
                   </button>
                 </div>
 
@@ -232,15 +224,13 @@ export const SettingsModal: React.FC = () => {
                     <button
                       key={p.id}
                       onClick={() => saveConfig({ ...config, activeProfileId: p.id })}
-                      className="gk-btn px-3 py-1.5 text-xs"
+                      className="flex items-center gap-2 pl-1 pr-2.5 h-7 text-xs border cursor-pointer dn-hover"
                       style={{
-                        backgroundColor:
-                          p.id === activeProfile.id ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-                        borderColor:
-                          p.id === activeProfile.id ? "var(--accent-teal)" : "var(--border-default)",
+                        backgroundColor: p.id === activeProfile.id ? "var(--selection)" : "transparent",
+                        borderColor: p.id === activeProfile.id ? "var(--fg)" : "var(--line-strong)",
                       }}
                     >
-                      <ProfileAvatar profile={p} size={16} />
+                      <ProfileAvatar profile={p} size={18} />
                       {p.name}
                     </button>
                   ))}
@@ -248,21 +238,21 @@ export const SettingsModal: React.FC = () => {
 
                 {/* Avatar & Color Picker */}
                 <div
-                  className="p-3 rounded-md border flex flex-col gap-3"
-                  style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
+                  className="pt-3 border-t flex flex-col gap-3"
+                  style={{ borderColor: "var(--line)" }}
                 >
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-3">
                       <ProfileAvatar profile={activeProfile} size={44} />
                       <div>
-                        <div className="text-xs font-semibold">Profile Avatar</div>
-                        <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                        <div className="dn-label">Avatar</div>
+                        <div className="text-[11px]" style={{ color: "var(--muted)" }}>
                           Choose a minimalist sea creature, upload a custom photo, or use initials.
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="dn-seg h-7">
                       {(
                         [
                           { id: "creature" as const, label: "Sea Creatures" },
@@ -278,16 +268,7 @@ export const SettingsModal: React.FC = () => {
                             onClick={() =>
                               updateProfile({ ...activeProfile, avatarType: mode.id })
                             }
-                            className="gk-btn px-2.5 py-1 text-[11px]"
-                            style={{
-                              backgroundColor: isSel
-                                ? "var(--accent-teal-soft)"
-                                : "var(--bg-elevated)",
-                              borderColor: isSel
-                                ? "var(--accent-teal)"
-                                : "var(--border-default)",
-                              color: isSel ? "var(--accent-teal)" : "var(--text-primary)",
-                            }}
+                            className={`dn-label px-2.5 ${isSel ? "active" : ""}`}
                           >
                             {mode.label}
                           </button>
@@ -298,9 +279,7 @@ export const SettingsModal: React.FC = () => {
 
                   {/* Accent Color Swatches */}
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
-                      Badge Color:
-                    </span>
+                    <span className="dn-label">Colour</span>
                     <div className="flex items-center gap-1.5">
                       {PROFILE_COLORS.map((col) => {
                         const selected = activeProfile.avatarColor === col;
@@ -309,10 +288,11 @@ export const SettingsModal: React.FC = () => {
                             key={col}
                             type="button"
                             onClick={() => updateProfile({ ...activeProfile, avatarColor: col })}
-                            className="w-5 h-5 rounded-full cursor-pointer border-2 transition-transform hover:scale-110"
+                            className="w-5 h-5 cursor-pointer"
                             style={{
                               backgroundColor: col,
-                              borderColor: selected ? "#ffffff" : "transparent",
+                              outline: selected ? "1px solid var(--fg)" : "none",
+                              outlineOffset: 2,
                             }}
                             title={col}
                           />
@@ -338,20 +318,19 @@ export const SettingsModal: React.FC = () => {
                                 avatarCreature: creature.id,
                               })
                             }
-                            className="p-1.5 rounded border flex flex-col items-center gap-1 cursor-pointer hover:bg-white/5"
+                            className="p-1.5 border flex flex-col items-center gap-1 cursor-pointer dn-hover"
                             style={{
-                              backgroundColor: isSel
-                                ? "var(--accent-teal-soft)"
-                                : "var(--bg-elevated)",
-                              borderColor: isSel
-                                ? "var(--accent-teal)"
-                                : "var(--border-default)",
+                              backgroundColor: isSel ? "var(--selection)" : "transparent",
+                              borderColor: isSel ? "var(--fg)" : "var(--line)",
                             }}
                             title={creature.label}
                           >
                             <span
-                              className="w-7 h-7 rounded-full flex items-center justify-center"
-                              style={{ backgroundColor: activeProfile.avatarColor }}
+                              className="w-7 h-7 flex items-center justify-center"
+                              style={{
+                                backgroundColor: activeProfile.avatarColor,
+                                color: activeProfile.avatarColor,
+                              }}
                             >
                               {creature.renderSvg(22)}
                             </span>
@@ -384,13 +363,9 @@ export const SettingsModal: React.FC = () => {
                             addToast("error", String(err));
                           }
                         }}
-                        className="gk-btn px-3 py-1.5 text-xs"
-                        style={{
-                          backgroundColor: "var(--accent-teal)",
-                          color: "var(--text-inverse)",
-                        }}
+                        className="dn-btn dn-btn-primary px-3"
                       >
-                        <ImagePlus size={13} /> Upload Photo...
+                        <ImagePlus size={13} /> Upload photo...
                       </button>
                       {activeProfile.avatarPhoto && (
                         <button
@@ -402,17 +377,12 @@ export const SettingsModal: React.FC = () => {
                               avatarType: "creature",
                             })
                           }
-                          className="gk-btn px-2.5 py-1.5 text-xs"
-                          style={{
-                            backgroundColor: "var(--bg-elevated)",
-                            borderColor: "var(--border-default)",
-                            color: "var(--accent-red)",
-                          }}
+                          className="dn-btn dn-btn-danger px-2.5"
                         >
-                          Remove Photo
+                          Remove photo
                         </button>
                       )}
-                      <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                      <span className="text-[11px]" style={{ color: "var(--muted)" }}>
                         Supports PNG, JPG, WebP, GIF, SVG (up to 5 MB)
                       </span>
                     </div>
@@ -420,22 +390,22 @@ export const SettingsModal: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>Profile Label</span>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">Profile Label</span>
                     <input
                       value={activeProfile.name}
                       onChange={(e) => updateProfile({ ...activeProfile, name: e.target.value })}
-                      className="gk-input"
+                      className="dn-input"
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>Default Theme</span>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">Default Theme</span>
                     <select
                       value={activeProfile.defaultTheme}
                       onChange={(e) =>
                         updateProfile({ ...activeProfile, defaultTheme: e.target.value })
                       }
-                      className="gk-input"
+                      className="dn-input"
                     >
                       {themes.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -444,28 +414,28 @@ export const SettingsModal: React.FC = () => {
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>Git Author Name (user.name)</span>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">Git Author Name (user.name)</span>
                     <input
                       value={activeProfile.gitName}
                       onChange={(e) => updateProfile({ ...activeProfile, gitName: e.target.value })}
                       placeholder="Jane Doe"
-                      className="gk-input"
+                      className="dn-input"
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>Git Author Email (user.email)</span>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">Git Author Email (user.email)</span>
                     <input
                       value={activeProfile.gitEmail}
                       onChange={(e) =>
                         updateProfile({ ...activeProfile, gitEmail: e.target.value })
                       }
                       placeholder="jane@company.com"
-                      className="gk-input"
+                      className="dn-input"
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs sm:col-span-2">
-                    <span style={{ color: "var(--text-secondary)" }}>SSH Private Key Path (optional)</span>
+                  <label className="flex flex-col gap-1.5 text-xs sm:col-span-2">
+                    <span className="dn-label">SSH Private Key Path (optional)</span>
                     <div className="flex gap-2">
                       <input
                         value={activeProfile.sshKeyPath}
@@ -473,7 +443,7 @@ export const SettingsModal: React.FC = () => {
                           updateProfile({ ...activeProfile, sshKeyPath: e.target.value })
                         }
                         placeholder="~/.ssh/id_ed25519_work"
-                        className="gk-input flex-1 mono"
+                        className="dn-input flex-1 mono"
                       />
                       <button
                         type="button"
@@ -481,22 +451,21 @@ export const SettingsModal: React.FC = () => {
                           const p = await api.pickFile("Select SSH Private Key");
                           if (p) updateProfile({ ...activeProfile, sshKeyPath: p });
                         }}
-                        className="gk-btn px-3"
-                        style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                        className="dn-btn px-3"
                       >
                         Browse
                       </button>
                     </div>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>GPG / SSH Signing Key ID</span>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">GPG / SSH Signing Key ID</span>
                     <input
                       value={activeProfile.gpgKeyId}
                       onChange={(e) =>
                         updateProfile({ ...activeProfile, gpgKeyId: e.target.value })
                       }
                       placeholder="Optional key ID"
-                      className="gk-input mono"
+                      className="dn-input mono"
                     />
                   </label>
                   <label className="flex items-center gap-2 text-xs pt-4 cursor-pointer">
@@ -511,17 +480,16 @@ export const SettingsModal: React.FC = () => {
                   </label>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>
+                <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: "var(--line)" }}>
                   {activeRepoPath ? (
                     <button
                       onClick={async () => {
                         await api.applyProfileToRepo(activeRepoPath, activeProfile);
                         addToast("success", "Applied profile git config to active repository");
                       }}
-                      className="gk-btn px-3 py-1.5 text-xs"
-                      style={{ backgroundColor: "var(--accent-teal-soft)", color: "var(--accent-teal)" }}
+                      className="dn-btn px-3"
                     >
-                      <GitBranch size={13} /> Write to Active Repo .git/config
+                      <GitBranch size={13} /> Write to active repo .git/config
                     </button>
                   ) : (
                     <div />
@@ -537,10 +505,9 @@ export const SettingsModal: React.FC = () => {
                           activeProfileId: rest[0]?.id || null,
                         });
                       }}
-                      className="gk-btn px-3 py-1.5 text-xs"
-                      style={{ color: "var(--accent-red)" }}
+                      className="dn-btn dn-btn-danger px-3"
                     >
-                      <Trash2 size={13} /> Delete Profile
+                      <Trash2 size={13} /> Delete profile
                     </button>
                   )}
                 </div>
@@ -551,15 +518,14 @@ export const SettingsModal: React.FC = () => {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-semibold">Git Forge Accounts</h3>
-                    <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                    <h3 className="dn-heading text-base m-0">Git forge accounts</h3>
+                    <p className="text-xs mt-1 mb-0" style={{ color: "var(--soft)" }}>
                       Connect GitHub, GitLab, or self-hosted Gitea / Forgejo for Launchpad PRs, Issues & Gist Patch Sharing.
                     </p>
                   </div>
                   <button
                     onClick={handleImportGhToken}
-                    className="gk-btn px-2.5 py-1.5 text-xs"
-                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                    className="dn-btn px-2.5"
                   >
                     Import from gh CLI
                   </button>
@@ -567,8 +533,8 @@ export const SettingsModal: React.FC = () => {
 
                 <form
                   onSubmit={addForgeAccount}
-                  className="p-3 rounded border grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                  style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
+                  className="pt-3 border-t grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                  style={{ borderColor: "var(--line)" }}
                 >
                   <select
                     value={fProvider}
@@ -577,7 +543,7 @@ export const SettingsModal: React.FC = () => {
                       setFProvider(p);
                       setFHost(p === "github" ? "github.com" : p === "gitlab" ? "gitlab.com" : "gitea.example.com");
                     }}
-                    className="gk-input text-xs"
+                    className="dn-input text-xs"
                   >
                     <option value="github">GitHub / Enterprise</option>
                     <option value="gitlab">GitLab / Self-Hosted</option>
@@ -587,13 +553,13 @@ export const SettingsModal: React.FC = () => {
                     value={fHost}
                     onChange={(e) => setFHost(e.target.value)}
                     placeholder="Host (e.g. github.com)"
-                    className="gk-input text-xs"
+                    className="dn-input text-xs"
                   />
                   <input
                     value={fLabel}
                     onChange={(e) => setFLabel(e.target.value)}
                     placeholder="Account label (e.g. Work GitHub)"
-                    className="gk-input text-xs"
+                    className="dn-input text-xs"
                   />
                   <input
                     type="password"
@@ -601,32 +567,34 @@ export const SettingsModal: React.FC = () => {
                     value={fToken}
                     onChange={(e) => setFToken(e.target.value)}
                     placeholder="Personal Access Token"
-                    className="gk-input text-xs"
+                    className="dn-input text-xs"
                   />
                   <button
                     type="submit"
-                    className="gk-btn sm:col-span-2 py-1.5 text-xs"
-                    style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                    className="dn-btn dn-btn-primary sm:col-span-2"
                   >
-                    <Plus size={13} /> Add Forge Account
+                    <Plus size={13} /> Add forge account
                   </button>
                 </form>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col border-t" style={{ borderColor: "var(--line)" }}>
                   {config.forgeAccounts.map((acc) => (
                     <div
                       key={acc.id}
-                      className="p-2.5 rounded border flex items-center justify-between text-xs"
-                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                      className="px-1 py-2.5 border-b flex items-center justify-between text-xs"
+                      style={{ borderColor: "var(--line)" }}
                     >
                       <div>
-                        <div className="font-semibold">
-                          {acc.label}{" "}
-                          <span className="uppercase text-[10px] px-1.5 py-0.5 rounded ml-1" style={{ backgroundColor: "var(--bg-chrome)", color: "var(--accent-teal)" }}>
+                        <div className="font-semibold flex items-center gap-2">
+                          {acc.label}
+                          <span
+                            className="dn-label px-1.5 border"
+                            style={{ borderColor: "var(--line-strong)" }}
+                          >
                             {acc.provider}
                           </span>
                         </div>
-                        <div className="text-[11px] mono" style={{ color: "var(--text-muted)" }}>
+                        <div className="text-[11px] mono" style={{ color: "var(--muted)" }}>
                           {acc.host} · ••••••••{acc.token.slice(-4)}
                         </div>
                       </div>
@@ -637,15 +605,16 @@ export const SettingsModal: React.FC = () => {
                             forgeAccounts: config.forgeAccounts.filter((a) => a.id !== acc.id),
                           })
                         }
-                        className="p-1 cursor-pointer"
-                        style={{ color: "var(--accent-red)" }}
+                        className="dn-icon-btn w-7 h-7"
+                        style={{ color: "var(--danger)" }}
+                        title="Remove account"
                       >
                         <Trash2 size={14} />
                       </button>
                     </div>
                   ))}
                   {config.forgeAccounts.length === 0 && (
-                    <div className="text-xs text-center py-4" style={{ color: "var(--text-muted)" }}>
+                    <div className="text-xs py-4" style={{ color: "var(--muted)" }}>
                       No forge accounts saved yet.
                     </div>
                   )}
@@ -656,13 +625,13 @@ export const SettingsModal: React.FC = () => {
             {tab === "ai" && (
               <div className="flex flex-col gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold">AI Commit Message Generation (BYO Key / Local Ollama)</h3>
-                  <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                  <h3 className="dn-heading text-base m-0">AI commit messages</h3>
+                  <p className="text-xs mt-1 mb-0" style={{ color: "var(--soft)" }}>
                     Works 100% locally with Ollama or with your own OpenAI, Anthropic, or Gemini API key.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="dn-seg flex-wrap self-start">
                   {(Object.keys(AI_PRESETS) as AiConfig["provider"][]).map((prov) => (
                     <button
                       key={prov}
@@ -674,47 +643,35 @@ export const SettingsModal: React.FC = () => {
                           model: AI_PRESETS[prov].model,
                         })
                       }
-                      className="gk-btn px-2.5 py-1.5 text-xs"
-                      style={{
-                        backgroundColor:
-                          aiDraft.provider === prov
-                            ? "var(--accent-purple-soft)"
-                            : "var(--bg-elevated)",
-                        borderColor:
-                          aiDraft.provider === prov
-                            ? "var(--accent-purple)"
-                            : "var(--border-default)",
-                        color:
-                          aiDraft.provider === prov
-                            ? "var(--accent-purple)"
-                            : "var(--text-primary)",
-                      }}
+                      className={`flex items-center gap-1.5 px-2.5 h-7 text-xs ${
+                        aiDraft.provider === prov ? "active" : ""
+                      }`}
                     >
                       <Cpu size={12} /> {AI_PRESETS[prov].label}
                     </button>
                   ))}
                 </div>
 
-                <label className="flex flex-col gap-1 text-xs">
-                  <span style={{ color: "var(--text-secondary)" }}>Base URL</span>
+                <label className="flex flex-col gap-1.5 text-xs">
+                  <span className="dn-label">Base URL</span>
                   <input
                     value={aiDraft.baseUrl}
                     onChange={(e) => setAiDraft({ ...aiDraft, baseUrl: e.target.value })}
-                    className="gk-input mono"
+                    className="dn-input mono"
                   />
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>Model Name</span>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">Model Name</span>
                     <input
                       value={aiDraft.model}
                       onChange={(e) => setAiDraft({ ...aiDraft, model: e.target.value })}
-                      className="gk-input mono"
+                      className="dn-input mono"
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span style={{ color: "var(--text-secondary)" }}>
+                  <label className="flex flex-col gap-1.5 text-xs">
+                    <span className="dn-label">
                       API Key {aiDraft.provider === "ollama" ? "(not needed)" : ""}
                     </span>
                     <input
@@ -722,18 +679,18 @@ export const SettingsModal: React.FC = () => {
                       value={aiDraft.apiKey}
                       onChange={(e) => setAiDraft({ ...aiDraft, apiKey: e.target.value })}
                       placeholder={aiDraft.provider === "ollama" ? "Optional" : "sk-..."}
-                      className="gk-input"
+                      className="dn-input"
                     />
                   </label>
                 </div>
 
-                <label className="flex flex-col gap-1 text-xs">
-                  <span style={{ color: "var(--text-secondary)" }}>System Prompt</span>
+                <label className="flex flex-col gap-1.5 text-xs">
+                  <span className="dn-label">System Prompt</span>
                   <textarea
                     rows={3}
                     value={aiDraft.systemPrompt}
                     onChange={(e) => setAiDraft({ ...aiDraft, systemPrompt: e.target.value })}
-                    className="gk-input resize-none"
+                    className="dn-input resize-none"
                   />
                 </label>
 
@@ -751,20 +708,18 @@ export const SettingsModal: React.FC = () => {
                         setAiTesting(false);
                       }
                     }}
-                    className="gk-btn px-3 py-1.5 text-xs"
-                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                    className="dn-btn px-3"
                   >
-                    {aiTesting ? "Testing..." : "Test Connection"}
+                    {aiTesting ? "Testing..." : "Test connection"}
                   </button>
                   <button
                     onClick={async () => {
                       await saveConfig({ ...config, aiConfig: aiDraft });
                       addToast("success", "Saved AI configuration");
                     }}
-                    className="gk-btn px-3.5 py-1.5 text-xs"
-                    style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                    className="dn-btn dn-btn-primary px-3.5"
                   >
-                    <Check size={13} /> Save AI Settings
+                    <Check size={13} /> Save AI settings
                   </button>
                 </div>
               </div>
@@ -773,33 +728,36 @@ export const SettingsModal: React.FC = () => {
             {tab === "appearance" && (
               <div className="flex flex-col gap-4">
                 <div>
-                  <h3 className="text-sm font-semibold">Theme & Editor Preferences</h3>
-                  <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                    Choose Dark, Midnight, Light, or High Contrast.
+                  <h3 className="dn-heading text-base m-0">Appearance</h3>
+                  <p className="text-xs mt-1 mb-0" style={{ color: "var(--soft)" }}>
+                    System follows Windows; Dark is the default.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {themes.map((t) => {
+                <div className="grid grid-cols-1 sm:grid-cols-3 border" style={{ borderColor: "var(--line-strong)" }}>
+                  {themes.map((t, idx) => {
                     const active = config.theme === t.id;
                     return (
                       <button
                         key={t.id}
                         onClick={() => saveConfig({ ...config, theme: t.id })}
-                        className="p-3 rounded-md border flex items-center gap-3 text-left cursor-pointer"
-                        style={{
-                          backgroundColor: "var(--bg-elevated)",
-                          borderColor: active ? "var(--accent-teal)" : "var(--border-default)",
-                        }}
+                        className={`p-3 flex items-center gap-3 text-left cursor-pointer dn-hover ${
+                          idx > 0 ? "border-t sm:border-t-0 sm:border-l" : ""
+                        } ${active ? "dn-selected" : ""}`}
+                        style={{ borderColor: "var(--line-strong)" }}
+                        aria-pressed={active}
                       >
                         <span
-                          className="w-8 h-8 rounded border shrink-0"
-                          style={{ backgroundColor: t.swatch, borderColor: "var(--border-strong)" }}
-                        />
-                        <div className="flex-1">
+                          className="w-8 h-8 border shrink-0 flex overflow-hidden"
+                          style={{ borderColor: "var(--line-strong)" }}
+                        >
+                          {t.id !== "light" && <span className="flex-1" style={{ backgroundColor: "#000000" }} />}
+                          {t.id !== "dark" && <span className="flex-1" style={{ backgroundColor: "#fafafa" }} />}
+                        </span>
+                        <div className="flex-1 min-w-0">
                           <div className="text-xs font-semibold">{t.title}</div>
-                          <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                            {active ? "Active theme" : "Click to apply"}
+                          <div className="text-[11px]" style={{ color: "var(--muted)" }}>
+                            {t.detail}
                           </div>
                         </div>
                       </button>
@@ -807,14 +765,14 @@ export const SettingsModal: React.FC = () => {
                   })}
                 </div>
 
-                <label className="flex flex-col gap-1 text-xs max-w-xs">
-                  <span style={{ color: "var(--text-secondary)" }}>Default Diff Mode</span>
+                <label className="flex flex-col gap-1.5 text-xs max-w-xs">
+                  <span className="dn-label">Default Diff Mode</span>
                   <select
                     value={config.diffMode}
                     onChange={(e) =>
                       saveConfig({ ...config, diffMode: e.target.value as "unified" | "split" })
                     }
-                    className="gk-input"
+                    className="dn-input"
                   >
                     <option value="unified">Unified Diff</option>
                     <option value="split">Split Side-by-Side Diff</option>

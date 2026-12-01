@@ -132,40 +132,35 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"
       onClick={onClose}
     >
       <form
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
-        className="ok-animate-in w-[420px] max-w-[94vw] max-h-[90vh] overflow-y-auto rounded-lg border p-4 flex flex-col gap-3"
-        style={{
-          backgroundColor: "var(--bg-modal)",
-          borderColor: "var(--border-default)",
-          boxShadow: "var(--shadow-popover)",
-        }}
+        className="dn-animate-in dn-surface w-[420px] max-w-[94vw] max-h-[90vh] overflow-y-auto p-4 flex flex-col gap-3"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold">{titleMap[modal.type]}</h3>
-          <button type="button" onClick={onClose} className="p-1 rounded hover:bg-white/10 cursor-pointer">
+          <h3 className="dn-heading text-lg m-0">{titleMap[modal.type]}</h3>
+          <button type="button" onClick={onClose} className="p-1 dn-icon-btn">
             <X size={15} />
           </button>
         </div>
 
         {modal.type === "branch" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Branch Name</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Branch Name</span>
               <input
                 autoFocus
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="feature/my-new-feature"
-                className="gk-input"
+                className="dn-input"
               />
             </label>
-            <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+            <div className="text-xs" style={{ color: "var(--muted)" }}>
               From: <span className="mono">{modal.startPoint || status?.headBranch || "HEAD"}</span>
             </div>
             <label className="flex items-center gap-2 text-xs cursor-pointer">
@@ -177,24 +172,24 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "tag" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Tag Name</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Tag Name</span>
               <input
                 autoFocus
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="v1.0.0"
-                className="gk-input"
+                className="dn-input"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Annotation Message (optional)</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Annotation Message (optional)</span>
               <input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Release notes..."
-                className="gk-input"
+                className="dn-input"
               />
             </label>
           </>
@@ -202,14 +197,14 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "stash" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Stash Message (optional)</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Stash Message (optional)</span>
               <input
                 autoFocus
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="WIP: refactoring..."
-                className="gk-input"
+                className="dn-input"
               />
             </label>
             <label className="flex items-center gap-2 text-xs cursor-pointer">
@@ -221,25 +216,25 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "remote" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Remote Name</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Remote Name</span>
               <input
                 autoFocus
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="upstream"
-                className="gk-input"
+                className="dn-input"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Remote URL</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Remote URL</span>
               <input
                 required
                 value={secondary}
                 onChange={(e) => setSecondary(e.target.value)}
                 placeholder="https://github.com/org/repo.git"
-                className="gk-input"
+                className="dn-input"
               />
             </label>
           </>
@@ -247,15 +242,15 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "worktree" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Worktree Directory Path</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Worktree Directory Path</span>
               <div className="flex gap-1.5">
                 <input
                   required
                   value={secondary}
                   onChange={(e) => setSecondary(e.target.value)}
                   placeholder="C:/path/to/worktree-folder"
-                  className="gk-input flex-1"
+                  className="dn-input flex-1"
                 />
                 <button
                   type="button"
@@ -263,22 +258,21 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
                     const p = await api.pickFolder("Select Worktree Directory");
                     if (p) setSecondary(p);
                   }}
-                  className="gk-btn px-2.5"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn px-2.5"
                 >
                   Browse
                 </button>
               </div>
             </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Branch Name</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Branch Name</span>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 list="existing-branches-list"
                 placeholder="hotfix/urgent"
-                className="gk-input"
+                className="dn-input"
               />
               <datalist id="existing-branches-list">
                 {branches.filter((b) => !b.isRemote).map((b) => (
@@ -295,25 +289,25 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "submodule" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Submodule Git URL</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Submodule Git URL</span>
               <input
                 autoFocus
                 required
                 value={secondary}
                 onChange={(e) => setSecondary(e.target.value)}
                 placeholder="https://github.com/user/lib.git"
-                className="gk-input"
+                className="dn-input"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Relative Path</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Relative Path</span>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="vendor/lib"
-                className="gk-input"
+                className="dn-input"
               />
             </label>
           </>
@@ -321,20 +315,20 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "gitflow-init" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Production Branch (master/main)</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Production Branch (master/main)</span>
               <input
                 value={masterBr}
                 onChange={(e) => setMasterBr(e.target.value)}
-                className="gk-input"
+                className="dn-input"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Integration Branch (develop)</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Integration Branch (develop)</span>
               <input
                 value={developBr}
                 onChange={(e) => setDevelopBr(e.target.value)}
-                className="gk-input"
+                className="dn-input"
               />
             </label>
           </>
@@ -342,32 +336,27 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
 
         {modal.type === "gitflow-start" && (
           <>
-            <div className="flex gap-1.5">
+            <div className="dn-seg w-full h-8">
               {(["feature", "release", "hotfix"] as const).map((k) => (
                 <button
                   key={k}
                   type="button"
                   onClick={() => setKind(k)}
-                  className="gk-btn flex-1 py-1.5 capitalize"
-                  style={{
-                    backgroundColor: kind === k ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-                    borderColor: kind === k ? "var(--accent-teal)" : "var(--border-default)",
-                    color: kind === k ? "var(--accent-teal)" : "var(--text-primary)",
-                  }}
+                  className={`dn-label flex-1 ${kind === k ? "active" : ""}`}
                 >
                   {k}
                 </button>
               ))}
             </div>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Name</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Name</span>
               <input
                 autoFocus
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={kind === "feature" ? "user-auth" : "1.2.0"}
-                className="gk-input"
+                className="dn-input"
               />
             </label>
           </>
@@ -377,16 +366,14 @@ export const ActionDialogs: React.FC<Props> = ({ modal, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="gk-btn px-3 py-1.5"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+            className="dn-btn px-3"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="gk-btn px-3.5 py-1.5"
-            style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+            className="dn-btn dn-btn-primary px-3.5"
           >
             {busy ? "Working..." : "Confirm"}
           </button>

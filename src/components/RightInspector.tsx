@@ -97,18 +97,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
 
   const statusBadge = (label: string) => {
     const map: Record<string, { char: string; color: string }> = {
-      modified: { char: "M", color: "var(--accent-amber)" },
-      added: { char: "A", color: "var(--accent-green)" },
-      deleted: { char: "D", color: "var(--accent-red)" },
-      renamed: { char: "R", color: "var(--accent-blue)" },
-      untracked: { char: "?", color: "var(--accent-green)" },
-      conflicted: { char: "!", color: "var(--accent-red)" },
+      modified: { char: "M", color: "var(--warning)" },
+      added: { char: "A", color: "var(--success)" },
+      deleted: { char: "D", color: "var(--danger)" },
+      renamed: { char: "R", color: "var(--info)" },
+      untracked: { char: "?", color: "var(--success)" },
+      conflicted: { char: "!", color: "var(--danger)" },
     };
-    const info = map[label] || { char: "M", color: "var(--text-muted)" };
+    const info = map[label] || { char: "M", color: "var(--muted)" };
     return (
       <span
-        className="w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold shrink-0"
-        style={{ backgroundColor: "var(--bg-elevated)", color: info.color }}
+        className="mono w-4 h-4 flex items-center justify-center text-[10px] font-bold shrink-0 border"
+        style={{ borderColor: info.color, color: info.color }}
       >
         {info.char}
       </span>
@@ -129,33 +129,27 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       <aside
         style={{
           width,
-          backgroundColor: "var(--bg-inspector)",
-          borderColor: "var(--border-subtle)",
+          backgroundColor: "var(--panel)",
+          borderColor: "var(--line)",
         }}
         className="h-full border-l flex flex-col shrink-0 overflow-hidden"
       >
         <div
-          className="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0"
-          style={{ borderColor: "var(--border-subtle)" }}
+          className="px-3 h-9 border-b flex items-center justify-between gap-2 shrink-0"
+          style={{ borderColor: "var(--line)" }}
         >
-          <span className="text-xs font-semibold uppercase tracking-wider truncate" style={{ color: "var(--text-secondary)" }}>
-            Commit Inspector
-          </span>
-          <button
-            onClick={() => selectWip()}
-            className="text-xs px-2 py-0.5 rounded gk-hover cursor-pointer shrink-0"
-            style={{ color: "var(--accent-teal)" }}
-          >
+          <span className="dn-label truncate">Commit</span>
+          <button onClick={() => selectWip()} className="dn-btn px-2 h-6 min-h-0 shrink-0">
             Back to WIP
           </button>
         </div>
 
         <div
           className="p-3 border-b flex flex-col gap-2 max-h-[42%] overflow-y-auto shrink-0"
-          style={{ borderColor: "var(--border-subtle)" }}
+          style={{ borderColor: "var(--line)" }}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="mono text-xs px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--bg-elevated)" }}>
+            <span className="mono text-xs px-1.5 border" style={{ borderColor: "var(--line-strong)" }}>
               {selectedCommit.shortSha}
             </span>
             <button
@@ -163,29 +157,34 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                 navigator.clipboard.writeText(selectedCommit.sha);
                 addToast("info", "Copied full SHA");
               }}
-              className="flex items-center gap-1 text-[11px] hover:underline cursor-pointer shrink-0"
-              style={{ color: "var(--text-secondary)" }}
+              className="dn-icon-btn gap-1 px-1.5 h-6 text-[11px] shrink-0"
             >
               <Copy size={11} /> Copy SHA
             </button>
           </div>
-          <div className="text-sm font-semibold selectable break-words">{selectedCommit.subject}</div>
+          <div className="dn-heading text-[15px] selectable break-words">{selectedCommit.subject}</div>
           {selectedCommit.body && (
             <pre
               className="text-xs whitespace-pre-wrap selectable font-sans break-words"
-              style={{ color: "var(--text-secondary)" }}
+              style={{ color: "var(--soft)" }}
             >
               {selectedCommit.body}
             </pre>
           )}
-          <div className="text-xs flex flex-col gap-0.5" style={{ color: "var(--text-muted)" }}>
-            <div className="break-words">
-              Author: <span style={{ color: "var(--text-primary)" }}>{selectedCommit.authorName}</span>{" "}
-              &lt;{selectedCommit.authorEmail}&gt;
+          <div className="text-xs grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 items-baseline" style={{ color: "var(--muted)" }}>
+            <span className="dn-label">Author</span>
+            <div className="break-words min-w-0">
+              <span style={{ color: "var(--fg)" }}>{selectedCommit.authorName}</span>{" "}
+              <span className="mono text-[11px]">&lt;{selectedCommit.authorEmail}&gt;</span>
             </div>
-            <div>Date: {new Date(selectedCommit.authorTimestamp * 1000).toLocaleString()}</div>
+            <span className="dn-label">Date</span>
+            <div className="mono text-[11px]">
+              {new Date(selectedCommit.authorTimestamp * 1000).toLocaleString()}
+            </div>
+          </div>
+          <div className="text-xs flex flex-col gap-0.5" style={{ color: "var(--muted)" }}>
             {selectedCommit.gpgStatus === "G" && (
-              <div className="flex items-center gap-1 min-w-0 break-words" style={{ color: "var(--accent-green)" }}>
+              <div className="flex items-center gap-1 min-w-0 break-words" style={{ color: "var(--success)" }}>
                 <ShieldCheck size={12} className="shrink-0" /> Verified signature ({selectedCommit.gpgSigner || "GPG/SSH"})
               </div>
             )}
@@ -193,13 +192,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
         </div>
 
         <div
-          className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b shrink-0"
-          style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
+          className="dn-label px-3 h-8 flex items-center gap-2 border-b shrink-0"
+          style={{ borderColor: "var(--line)" }}
         >
-          Changed Files ({selectedCommitFiles.length})
+          Changed files
+          <span className="mono tracking-normal">{selectedCommitFiles.length}</span>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto py-1 flex flex-col">
           {selectedCommitFiles.map((f) => (
             <div
               key={f.path}
@@ -210,20 +210,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   sha: selectedCommit.sha,
                 })
               }
-              className="group flex items-center justify-between px-2 py-1.5 rounded text-xs cursor-pointer gk-hover"
+              className="group flex items-center justify-between px-3 py-1.5 text-xs cursor-pointer dn-hover"
               title={f.path}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="mono text-[10px] font-bold w-3 shrink-0" style={{ color: "var(--accent-teal)" }}>
+                <span className="mono text-[10px] font-bold w-3 shrink-0" style={{ color: "var(--soft)" }}>
                   {f.status}
                 </span>
-                <span className="truncate">{f.path}</span>
+                <span className="mono text-[11.5px] truncate">{f.path}</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] mono" style={{ color: "var(--accent-green)" }}>
+                <span className="text-[10px] mono" style={{ color: "var(--success)" }}>
                   +{f.additions}
                 </span>
-                <span className="text-[10px] mono" style={{ color: "var(--accent-red)" }}>
+                <span className="text-[10px] mono" style={{ color: "var(--danger)" }}>
                   -{f.deletions}
                 </span>
                 <button
@@ -231,7 +231,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                     e.stopPropagation();
                     openBlame(f.path, selectedCommit.sha);
                   }}
-                  className="opacity-0 group-hover:opacity-75 hover:!opacity-100 p-0.5 cursor-pointer"
+                  className="dn-icon-btn w-5 h-5 opacity-0 group-hover:opacity-75 hover:!opacity-100"
                   title="View Blame"
                 >
                   <FileCode2 size={12} />
@@ -241,7 +241,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                     e.stopPropagation();
                     openFileHistory(f.path);
                   }}
-                  className="opacity-0 group-hover:opacity-75 hover:!opacity-100 p-0.5 cursor-pointer"
+                  className="dn-icon-btn w-5 h-5 opacity-0 group-hover:opacity-75 hover:!opacity-100"
                   title="File History"
                 >
                   <History size={12} />
@@ -258,8 +258,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
     <aside
       style={{
         width,
-        backgroundColor: "var(--bg-inspector)",
-        borderColor: "var(--border-subtle)",
+        backgroundColor: "var(--panel)",
+        borderColor: "var(--line)",
       }}
       className="h-full border-l flex flex-col shrink-0 overflow-hidden"
     >
@@ -268,13 +268,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
         <div
           className="p-2.5 border-b flex flex-col gap-2"
           style={{
-            backgroundColor: "var(--accent-amber-soft)",
-            borderColor: "var(--accent-amber)",
+            borderColor: "var(--line)",
+            boxShadow: "inset 2px 0 0 var(--warning)",
           }}
         >
           <div
             className="flex items-center gap-1.5 text-xs font-semibold min-w-0"
-            style={{ color: "var(--accent-amber)" }}
+            style={{ color: "var(--warning)" }}
             title={status.operation.ontoOrHead ? `${status.operation.kind} in progress (${status.operation.ontoOrHead})` : undefined}
           >
             <AlertTriangle size={14} className="shrink-0" />
@@ -296,8 +296,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   addToast("error", String(e));
                 }
               }}
-              className="gk-btn flex-1 py-1 text-xs"
-              style={{ backgroundColor: "var(--accent-green)", color: "#fff" }}
+              className="dn-btn dn-btn-primary flex-1 h-7"
             >
               <Check size={12} /> Continue
             </button>
@@ -312,8 +311,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   addToast("error", String(e));
                 }
               }}
-              className="gk-btn flex-1 py-1 text-xs"
-              style={{ backgroundColor: "var(--accent-red)", color: "#fff" }}
+              className="dn-btn dn-btn-danger flex-1 h-7"
             >
               <X size={12} /> Abort
             </button>
@@ -323,29 +321,29 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
 
       {/* Conflicted Files */}
       {conflictedAll.length > 0 && (
-        <div className="border-b" style={{ borderColor: "var(--border-subtle)" }}>
+        <div className="border-b" style={{ borderColor: "var(--line)" }}>
           <div
-            className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-between min-w-0"
-            style={{ color: "var(--accent-red)" }}
+            className="dn-label px-3 h-8 flex items-center gap-2 min-w-0"
+            style={{ color: "var(--danger)" }}
           >
-            <span className="truncate">Conflicted Files ({conflictedAll.length})</span>
+            <span className="truncate">Conflicted files</span>
+            <span className="mono tracking-normal">{conflictedAll.length}</span>
           </div>
-          <div className="max-h-36 overflow-y-auto px-1.5 pb-1.5 flex flex-col gap-0.5">
+          <div className="max-h-36 overflow-y-auto pb-1 flex flex-col">
             {conflictedAll.map((f) => (
               <div
                 key={f.path}
                 onClick={() => openConflictEditor(f.path)}
-                className="flex items-center justify-between gap-1 px-2 py-1 rounded text-xs cursor-pointer hover:bg-white/5 min-w-0"
-                style={{ backgroundColor: "var(--accent-red-soft)" }}
+                className="group flex items-center justify-between gap-1 px-3 py-1 text-xs cursor-pointer dn-hover min-w-0"
                 title={f.path}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {statusBadge("conflicted")}
-                  <span className="truncate font-medium">{f.path}</span>
+                  <span className="mono text-[11.5px] truncate font-medium">{f.path}</span>
                 </div>
                 <span
-                  className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0"
-                  style={{ backgroundColor: "var(--accent-amber)", color: "#000" }}
+                  className="flex items-center gap-1 px-1.5 h-5 text-[10px] font-semibold uppercase tracking-[0.14em] shrink-0 border"
+                  style={{ borderColor: "var(--danger)", color: "var(--danger)", fontFamily: "var(--font-display)" }}
                 >
                   <Wrench size={10} /> Resolve
                 </span>
@@ -356,10 +354,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       )}
 
       {/* Unstaged Files */}
-      <div className="flex-1 min-h-[84px] flex flex-col border-b" style={{ borderColor: "var(--border-subtle)" }}>
-        <div className="px-3 py-1.5 flex items-center justify-between gap-2 border-b shrink-0" style={{ borderColor: "var(--border-subtle)" }}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider truncate" style={{ color: "var(--text-secondary)" }}>
-            Unstaged Files ({unstagedAll.length})
+      <div className="flex-1 min-h-[84px] flex flex-col border-b" style={{ borderColor: "var(--line)" }}>
+        <div className="pl-3 pr-1.5 h-8 flex items-center justify-between gap-2 border-b shrink-0" style={{ borderColor: "var(--line)" }}>
+          <span className="dn-label truncate flex items-center gap-2">
+            Unstaged
+            <span className="mono tracking-normal">{unstagedAll.length}</span>
           </span>
           {unstagedAll.length > 0 && (
             <button
@@ -368,14 +367,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                 await api.stageFiles(activeRepoPath, []);
                 await refreshCore();
               }}
-              className="text-[11px] font-medium hover:underline cursor-pointer shrink-0"
-              style={{ color: "var(--accent-green)" }}
+              className="dn-btn px-2 h-6 min-h-0 shrink-0"
             >
-              Stage all changes
+              Stage all
             </button>
           )}
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto py-1 flex flex-col">
           {unstagedAll.map((f) => (
             <div
               key={`${f.statusLabel}-${f.path}`}
@@ -385,14 +383,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   mode: f.statusLabel === "untracked" ? "untracked" : "unstaged",
                 })
               }
-              className="group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer gk-hover"
+              className="group flex items-center justify-between px-3 py-1 text-xs cursor-pointer dn-hover"
               title={f.path}
             >
               <div className="flex items-center gap-2 min-w-0">
                 {statusBadge(f.statusLabel)}
-                <span className="truncate">{f.path}</span>
+                <span className="mono text-[11.5px] truncate">{f.path}</span>
               </div>
-              <div className="hidden group-hover:flex items-center gap-1 shrink-0">
+              <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
                 <button
                   onClick={async (e) => {
                     e.stopPropagation();
@@ -402,9 +400,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                       await refreshCore();
                     }
                   }}
-                  className="p-0.5 rounded hover:bg-white/10 cursor-pointer"
+                  className="dn-icon-btn w-5 h-5"
                   title="Discard file changes"
-                  style={{ color: "var(--accent-red)" }}
                 >
                   <RotateCcw size={12} />
                 </button>
@@ -415,9 +412,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                     await api.stageFiles(activeRepoPath, [f.path]);
                     await refreshCore();
                   }}
-                  className="p-0.5 rounded hover:bg-white/10 cursor-pointer"
+                  className="dn-icon-btn w-5 h-5"
                   title="Stage file"
-                  style={{ color: "var(--accent-green)" }}
                 >
                   <Plus size={13} />
                 </button>
@@ -425,7 +421,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
             </div>
           ))}
           {unstagedAll.length === 0 && (
-            <div className="text-xs text-center py-4" style={{ color: "var(--text-muted)" }}>
+            <div className="text-xs px-3 py-3" style={{ color: "var(--muted)" }}>
               No unstaged files
             </div>
           )}
@@ -433,10 +429,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       </div>
 
       {/* Staged Files */}
-      <div className="flex-1 min-h-[84px] flex flex-col border-b" style={{ borderColor: "var(--border-subtle)" }}>
-        <div className="px-3 py-1.5 flex items-center justify-between gap-2 border-b shrink-0" style={{ borderColor: "var(--border-subtle)" }}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider truncate" style={{ color: "var(--text-secondary)" }}>
-            Staged Files ({stagedAll.length})
+      <div className="flex-1 min-h-[84px] flex flex-col border-b" style={{ borderColor: "var(--line)" }}>
+        <div className="pl-3 pr-1.5 h-8 flex items-center justify-between gap-2 border-b shrink-0" style={{ borderColor: "var(--line)" }}>
+          <span className="dn-label truncate flex items-center gap-2">
+            Staged
+            <span className="mono tracking-normal">{stagedAll.length}</span>
           </span>
           {stagedAll.length > 0 && (
             <button
@@ -445,24 +442,23 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                 await api.unstageFiles(activeRepoPath, []);
                 await refreshCore();
               }}
-              className="text-[11px] font-medium hover:underline cursor-pointer shrink-0"
-              style={{ color: "var(--accent-amber)" }}
+              className="dn-btn px-2 h-6 min-h-0 shrink-0"
             >
               Unstage all
             </button>
           )}
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto py-1 flex flex-col">
           {stagedAll.map((f) => (
             <div
               key={`staged-${f.path}`}
               onClick={() => openDiff({ filePath: f.path, mode: "staged" })}
-              className="group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer gk-hover"
+              className="group flex items-center justify-between px-3 py-1 text-xs cursor-pointer dn-hover"
               title={f.path}
             >
               <div className="flex items-center gap-2 min-w-0">
                 {statusBadge(f.statusLabel)}
-                <span className="truncate">{f.path}</span>
+                <span className="mono text-[11.5px] truncate">{f.path}</span>
               </div>
               <button
                 onClick={async (e) => {
@@ -471,16 +467,15 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
                   await api.unstageFiles(activeRepoPath, [f.path]);
                   await refreshCore();
                 }}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-white/10 cursor-pointer shrink-0"
+                className="dn-icon-btn w-5 h-5 opacity-0 group-hover:opacity-100 shrink-0"
                 title="Unstage file"
-                style={{ color: "var(--accent-amber)" }}
               >
                 <Minus size={13} />
               </button>
             </div>
           ))}
           {stagedAll.length === 0 && (
-            <div className="text-xs text-center py-4" style={{ color: "var(--text-muted)" }}>
+            <div className="text-xs px-3 py-3" style={{ color: "var(--muted)" }}>
               No staged files
             </div>
           )}
@@ -488,25 +483,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
       </div>
 
       {/* Commit Composer */}
-      <div className="@container p-3 flex flex-col gap-2 shrink-0 min-w-0" style={{ backgroundColor: "var(--bg-chrome)" }}>
+      <div className="@container p-3 flex flex-col gap-2 shrink-0 min-w-0" style={{ backgroundColor: "var(--panel)" }}>
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[11px] font-semibold uppercase tracking-wider truncate min-w-0" style={{ color: "var(--text-secondary)" }}>
-            Commit Message
-          </span>
+          <span className="dn-label truncate min-w-0">Commit message</span>
           <button
             onClick={handleAiGenerate}
             disabled={aiLoading || !activeRepoPath}
             aria-label="AI Generate commit message"
-            className="gk-btn px-2 py-0.5 text-[11px] shrink-0 whitespace-nowrap"
-            style={{
-              backgroundColor: "var(--accent-purple-soft)",
-              color: "var(--accent-purple)",
-              borderColor: "var(--accent-purple)",
-            }}
+            className="dn-btn px-2 h-6 min-h-0 shrink-0"
             title="Generate commit message with configured AI (Ollama / OpenAI / Anthropic / Gemini)"
           >
             <Sparkles size={11} className={`shrink-0 ${aiLoading ? "animate-spin" : ""}`} />
-            <span className="hidden @[13rem]:inline">{aiLoading ? "Generating..." : "AI Generate"}</span>
+            <span className="hidden @[13rem]:inline">{aiLoading ? "Generating..." : "AI generate"}</span>
           </button>
         </div>
 
@@ -517,17 +505,17 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
             onChange={(e) => setSummary(e.target.value)}
             onKeyDown={handleComposerKeyDown}
             placeholder="Summary (required)"
-            className="gk-input w-full pr-10 text-xs"
+            className="dn-input w-full pr-10 text-xs"
           />
           <span
             className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] mono"
             style={{
               color:
                 summary.length > 72
-                  ? "var(--accent-red)"
+                  ? "var(--danger)"
                   : summary.length > 50
-                  ? "var(--accent-amber)"
-                  : "var(--text-muted)",
+                  ? "var(--warning)"
+                  : "var(--muted)",
             }}
           >
             {summary.length}
@@ -540,10 +528,10 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
           onChange={(e) => setDescription(e.target.value)}
           onKeyDown={handleComposerKeyDown}
           placeholder="Description (optional · Ctrl+Enter to commit)"
-          className="gk-input w-full text-xs resize-none"
+          className="dn-input w-full text-xs resize-none"
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs" style={{ color: "var(--soft)" }}>
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
@@ -565,11 +553,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({ width }) => {
         <button
           disabled={committing || (!stagedAll.length && !amend) || !summary.trim()}
           onClick={handleCommit}
-          className="gk-btn w-full min-w-0 px-2 py-2 font-semibold text-xs"
-          style={{
-            backgroundColor: "var(--accent-green)",
-            color: "#ffffff",
-          }}
+          className="dn-btn dn-btn-primary w-full min-w-0 px-2 h-8"
           title={amend ? `Amend commit on ${status?.headBranch || "HEAD"}` : undefined}
         >
           <span className="truncate">

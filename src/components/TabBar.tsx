@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { useAppStore } from "../store/useAppStore";
 import { useRepoStore } from "../store/useRepoStore";
-import { TakoLogo } from "./TakoLogo";
+import { normalizeTheme } from "../utils/theme";
+import { DarknovaLogo } from "./DarknovaLogo";
 import { ProfileAvatar } from "./ProfileAvatar";
 
 export const TabBar: React.FC = () => {
@@ -46,7 +47,7 @@ export const TabBar: React.FC = () => {
     const next = {
       ...config,
       activeProfileId: profileId,
-      theme: (prof?.defaultTheme as typeof config.theme) || config.theme,
+      theme: prof?.defaultTheme ? normalizeTheme(prof.defaultTheme) : config.theme,
     };
     await saveConfig(next);
     setProfileMenuOpen(false);
@@ -57,64 +58,69 @@ export const TabBar: React.FC = () => {
     ? status.staged.length + status.unstaged.length + status.untracked.length + status.conflicted.length
     : 0;
 
-  return (
-    <div
-      className="flex items-center h-9 px-2 gap-1 border-b select-none relative z-30 min-w-0"
-      style={{
-        backgroundColor: "var(--bg-chrome)",
-        borderColor: "var(--border-subtle)",
-      }}
-    >
-      {/* Tako Brand Emblem */}
+  const viewTab = (
+    view: "launchpad" | "workspaces",
+    label: string,
+    icon: React.ReactNode,
+    title: string
+  ) => {
+    const active = mainView === view;
+    return (
       <button
         type="button"
-        className="flex items-center gap-1.5 px-1.5 py-1 rounded mr-0.5 cursor-pointer gk-hover shrink-0"
-        onClick={() => setMainView("new-tab")}
-        title="Tako Home / New Tab"
+        onClick={() => setMainView(view)}
+        className={`dn-tab px-2 shrink-0 ${active ? "active" : ""}`}
+        title={title}
       >
-        <TakoLogo size={22} />
-        <span className="font-semibold text-xs tracking-tight hidden lg:inline">
-          Tako
+        {icon}
+        <span className="hidden md:inline">{label}</span>
+      </button>
+    );
+  };
+
+  return (
+    <div
+      className="flex items-stretch h-9 pl-1.5 pr-1.5 gap-1 border-b select-none relative z-30 min-w-0"
+      style={{
+        backgroundColor: "var(--bg)",
+        borderColor: "var(--line)",
+      }}
+    >
+      {/* Brand */}
+      <button
+        type="button"
+        className="dn-icon-btn gap-2 px-1.5 mr-1 shrink-0"
+        style={{ color: "var(--fg)" }}
+        onClick={() => setMainView("new-tab")}
+        title="Darknova Home / New Tab"
+      >
+        <DarknovaLogo size={16} />
+        <span
+          className="hidden lg:inline text-[11px] font-bold uppercase tracking-[0.18em]"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          Darknova
         </span>
       </button>
 
       {/* Special Views: Launchpad & Workspaces */}
-      <button
-        type="button"
-        onClick={() => setMainView("launchpad")}
-        className="flex items-center gap-1.5 px-2 h-7 rounded text-xs font-medium transition-colors cursor-pointer shrink-0 gk-hover"
-        style={{
-          backgroundColor: mainView === "launchpad" ? "var(--bg-elevated)" : "transparent",
-          color: mainView === "launchpad" ? "var(--accent-teal)" : "var(--text-secondary)",
-          borderBottom:
-            mainView === "launchpad" ? "2px solid var(--accent-teal)" : "2px solid transparent",
-        }}
-        title="Launchpad — Pull Requests, Issues & WIP across repositories"
-      >
-        <Rocket size={13} />
-        <span className="hidden md:inline">Launchpad</span>
-      </button>
+      {viewTab(
+        "launchpad",
+        "Launchpad",
+        <Rocket size={13} />,
+        "Launchpad — Pull Requests, Issues & WIP across repositories"
+      )}
+      {viewTab(
+        "workspaces",
+        "Workspaces",
+        <Layers size={13} />,
+        "Workspaces — Multi-repository groups & bulk operations"
+      )}
 
-      <button
-        type="button"
-        onClick={() => setMainView("workspaces")}
-        className="flex items-center gap-1.5 px-2 h-7 rounded text-xs font-medium transition-colors cursor-pointer shrink-0 gk-hover"
-        style={{
-          backgroundColor: mainView === "workspaces" ? "var(--bg-elevated)" : "transparent",
-          color: mainView === "workspaces" ? "var(--accent-teal)" : "var(--text-secondary)",
-          borderBottom:
-            mainView === "workspaces" ? "2px solid var(--accent-teal)" : "2px solid transparent",
-        }}
-        title="Workspaces — Multi-repository groups & bulk operations"
-      >
-        <Layers size={13} />
-        <span className="hidden md:inline">Workspaces</span>
-      </button>
-
-      <div className="h-4 w-px mx-1 shrink-0" style={{ backgroundColor: "var(--border-default)" }} />
+      <div className="w-px my-2.5 mx-1 shrink-0" style={{ backgroundColor: "var(--line)" }} />
 
       {/* Repo Tabs */}
-      <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto no-scrollbar">
+      <div className="flex items-stretch flex-1 min-w-0 overflow-x-auto no-scrollbar">
         {config.openTabs.map((tabPath) => {
           const isActive = mainView === "repo" && activeRepoPath === tabPath;
           const folderName = tabPath.split(/[\\/]/).filter(Boolean).pop() || tabPath;
@@ -129,29 +135,21 @@ export const TabBar: React.FC = () => {
                   addToast("error", `Failed opening tab: ${String(e)}`)
                 );
               }}
-              className="group flex items-center gap-1.5 px-2.5 h-7 rounded-t text-xs cursor-pointer shrink-0 max-w-[210px] gk-hover"
+              className="group flex items-center gap-1.5 pl-2.5 pr-1 text-xs cursor-pointer shrink-0 max-w-[220px] border-r dn-hover"
               style={{
-                backgroundColor: isActive ? "var(--bg-toolbar)" : "transparent",
-                color: isActive ? "var(--text-primary)" : "var(--text-secondary)",
-                borderTop: isActive ? "2px solid var(--accent-teal)" : "2px solid transparent",
-                borderLeft: isActive ? "1px solid var(--border-subtle)" : "1px solid transparent",
-                borderRight: isActive ? "1px solid var(--border-subtle)" : "1px solid transparent",
+                backgroundColor: isActive ? "var(--panel)" : "transparent",
+                color: isActive ? "var(--fg)" : "var(--muted)",
+                borderColor: "var(--line)",
+                boxShadow: isActive ? "inset 0 -2px 0 var(--fg)" : undefined,
               }}
               title={tabPath}
             >
-              <FolderGit2
-                size={13}
-                className="shrink-0"
-                style={{ color: isActive ? "var(--accent-teal)" : "var(--text-muted)" }}
-              />
+              <FolderGit2 size={13} className="shrink-0" />
               <span className="truncate font-medium">{folderName}</span>
               {showBranch && (
                 <span
-                  className="flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] shrink-0"
-                  style={{
-                    backgroundColor: "var(--bg-elevated)",
-                    color: "var(--text-secondary)",
-                  }}
+                  className="flex items-center gap-1 px-1 text-[10.5px] mono shrink-0 border"
+                  style={{ borderColor: "var(--line-strong)", color: "var(--soft)" }}
                 >
                   <GitBranch size={9} />
                   <span className="max-w-[68px] truncate">{status.headBranch}</span>
@@ -159,8 +157,8 @@ export const TabBar: React.FC = () => {
               )}
               {isActive && dirtyCount > 0 && (
                 <span
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: "var(--accent-amber)" }}
+                  className="dn-dot"
+                  style={{ backgroundColor: "var(--warning)" }}
                   title={`${dirtyCount} uncommitted changes`}
                 />
               )}
@@ -170,7 +168,7 @@ export const TabBar: React.FC = () => {
                   e.stopPropagation();
                   closeRepoTab(tabPath);
                 }}
-                className="opacity-50 hover:opacity-100 p-0.5 rounded gk-hover cursor-pointer shrink-0"
+                className="dn-icon-btn w-5 h-5 opacity-50 hover:opacity-100 shrink-0"
                 title="Close Tab"
               >
                 <X size={11} />
@@ -182,10 +180,8 @@ export const TabBar: React.FC = () => {
         <button
           type="button"
           onClick={() => setMainView("new-tab")}
-          className="flex items-center justify-center w-7 h-7 rounded gk-hover cursor-pointer shrink-0"
-          style={{
-            color: mainView === "new-tab" ? "var(--accent-teal)" : "var(--text-secondary)",
-          }}
+          className="dn-icon-btn w-8 shrink-0"
+          style={{ color: mainView === "new-tab" ? "var(--fg)" : undefined }}
           title="Open / Clone / Init Repository (New Tab)"
         >
           <Plus size={15} />
@@ -193,15 +189,15 @@ export const TabBar: React.FC = () => {
       </div>
 
       {/* Right Controls: Profile Selector & Settings */}
-      <div className="flex items-center gap-1.5 shrink-0 relative">
+      <div className="flex items-center gap-1 shrink-0 relative">
         <button
           type="button"
           onClick={() => setProfileMenuOpen((v) => !v)}
-          className="flex items-center gap-1.5 px-2 h-7 rounded text-xs cursor-pointer hover:opacity-90"
+          className="flex items-center gap-2 pl-1 pr-2 h-7 text-xs cursor-pointer border dn-hover"
           style={{
-            backgroundColor: "var(--bg-elevated)",
-            color: "var(--text-primary)",
-            border: "1px solid var(--border-subtle)",
+            backgroundColor: "transparent",
+            color: "var(--fg)",
+            borderColor: profileMenuOpen ? "var(--fg)" : "var(--line-strong)",
           }}
           title="Switch Git Profile (Author / SSH / GPG)"
         >
@@ -213,55 +209,40 @@ export const TabBar: React.FC = () => {
 
         {profileMenuOpen && (
           <>
-            <div
-              className="fixed inset-0 z-40"
-              onClick={() => setProfileMenuOpen(false)}
-            />
-            <div
-              className="ok-animate-in absolute right-8 top-8 w-56 rounded-md p-1.5 z-50 border"
-              style={{
-                backgroundColor: "var(--bg-modal)",
-                borderColor: "var(--border-default)",
-                boxShadow: "var(--shadow-popover)",
-              }}
-            >
-              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                Git Profiles
-              </div>
+            <div className="fixed inset-0 z-40" onClick={() => setProfileMenuOpen(false)} />
+            <div className="dn-animate-in dn-surface absolute right-8 top-8 w-60 py-1 z-50">
+              <div className="dn-label px-3 pt-2 pb-1.5">Git profiles</div>
               {config.profiles.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectProfile(p.id)}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer gk-hover"
-                  style={{
-                    backgroundColor:
-                      p.id === activeProfile?.id ? "var(--accent-teal-soft)" : "transparent",
-                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 text-xs text-left cursor-pointer dn-hover ${
+                    p.id === activeProfile?.id ? "dn-selected" : ""
+                  }`}
                 >
                   <ProfileAvatar profile={p} size={20} />
                   <div className="flex-1 min-w-0">
                     <div className="truncate font-medium">{p.name}</div>
                     {p.gitEmail && (
-                      <div className="truncate text-[10px]" style={{ color: "var(--text-muted)" }}>
+                      <div className="truncate text-[10.5px] mono" style={{ color: "var(--muted)" }}>
                         {p.gitEmail}
                       </div>
                     )}
                   </div>
                 </button>
               ))}
-              <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
+              <div className="my-1 border-t" style={{ borderColor: "var(--line)" }} />
               <button
                 type="button"
                 onClick={() => {
                   setProfileMenuOpen(false);
                   setSettingsOpen(true, "profiles");
                 }}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer gk-hover"
-                style={{ color: "var(--accent-teal)" }}
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left cursor-pointer dn-hover"
               >
                 <User size={12} />
-                <span>Manage Profiles...</span>
+                <span>Manage profiles...</span>
               </button>
             </div>
           </>
@@ -270,8 +251,7 @@ export const TabBar: React.FC = () => {
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
-          className="flex items-center justify-center w-7 h-7 rounded cursor-pointer gk-hover"
-          style={{ color: "var(--text-secondary)" }}
+          className="dn-icon-btn w-7 h-7"
           title="Preferences & Integrations"
         >
           <Settings size={15} />

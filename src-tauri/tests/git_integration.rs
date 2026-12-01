@@ -1,5 +1,5 @@
-use tako_lib::git::{advanced, branches, conflicts, diff, log, patches, rebase, runner, status, undo};
-use tako_lib::models::{GitFlowConfig, RebaseStep};
+use darknova_lib::git::{advanced, branches, conflicts, diff, log, patches, rebase, runner, status, undo};
+use darknova_lib::models::{GitFlowConfig, RebaseStep};
 use std::path::PathBuf;
 use tempfile::TempDir;
 
@@ -263,7 +263,7 @@ async fn test_interactive_rebase_cli_helper_and_todo() {
     let dst = tmp.path().join("dst.txt");
     std::fs::write(&src, "pick abc\n").unwrap();
     let code = rebase::maybe_handle_git_editor_cli(&[
-        "tako".into(),
+        "darknova".into(),
         "--git-seq-editor".into(),
         src.to_string_lossy().into(),
         dst.to_string_lossy().into(),
@@ -274,7 +274,7 @@ async fn test_interactive_rebase_cli_helper_and_todo() {
     let q_file = tmp.path().join("q.json");
     std::fs::write(&q_file, r#"["new msg"]"#).unwrap();
     let code2 = rebase::maybe_handle_git_editor_cli(&[
-        "tako".into(),
+        "darknova".into(),
         "--git-msg-editor".into(),
         q_file.to_string_lossy().into(),
         dst.to_string_lossy().into(),
@@ -282,9 +282,9 @@ async fn test_interactive_rebase_cli_helper_and_todo() {
     assert_eq!(code2, Some(0));
     assert_eq!(std::fs::read_to_string(&dst).unwrap(), "new msg");
 
-    // If tako binary is built next to target/debug, run full end-to-end interactive rebase!
+    // If the darknova binary is built next to target/debug, run full end-to-end interactive rebase!
     let exe_dir = std::env::current_exe().unwrap().parent().unwrap().parent().unwrap().to_path_buf();
-    let bin_name = if cfg!(windows) { "tako.exe" } else { "tako" };
+    let bin_name = if cfg!(windows) { "darknova.exe" } else { "darknova" };
     let helper_bin = exe_dir.join(bin_name);
     if helper_bin.exists() {
         let steps = vec![

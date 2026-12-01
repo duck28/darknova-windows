@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api } from "../api/tauri";
 import type { AppConfig, ThemeName } from "../types/git";
+import { applyTheme, normalizeTheme } from "../utils/theme";
 
 export type MainTabView = "repo" | "new-tab" | "launchpad" | "workspaces";
 
@@ -20,7 +21,7 @@ const DEFAULT_CONFIG: AppConfig = {
     {
       id: "default",
       name: "Default Profile",
-      avatarColor: "#1fb59b",
+      avatarColor: "#7aa2f7",
       avatarType: "creature",
       avatarCreature: "octopus",
       avatarPhoto: "",
@@ -96,8 +97,12 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   initApp: async () => {
     try {
-      const cfg = await api.getConfig();
-      document.documentElement.setAttribute("data-theme", cfg.theme || "dark");
+      const raw = await api.getConfig();
+      const cfg: AppConfig = {
+        ...raw,
+        theme: applyTheme(raw.theme),
+        profiles: raw.profiles.map((p) => ({ ...p, defaultTheme: normalizeTheme(p.defaultTheme) })),
+      };
       const validTabs: string[] = [];
       for (const tab of cfg.openTabs) {
         try {
@@ -122,13 +127,13 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         await api.watchRepository(active).catch(() => {});
       }
     } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
+      applyTheme("dark");
       set({ loaded: true });
     }
   },
 
   saveConfig: async (next) => {
-    document.documentElement.setAttribute("data-theme", next.theme || "dark");
+    applyTheme(next.theme);
     const saved = await api.saveConfig(next);
     set({ config: saved });
   },

@@ -3,6 +3,7 @@ import {
   Archive,
   ArrowDownToLine,
   ArrowUpFromLine,
+  Check,
   ChevronDown,
   Command,
   FileDiff,
@@ -21,7 +22,7 @@ import {
 import { api } from "../api/tauri";
 import { useAppStore } from "../store/useAppStore";
 import { useRepoStore } from "../store/useRepoStore";
-import type { ThemeName } from "../types/git";
+import { THEME_OPTIONS } from "../utils/theme";
 
 interface ToolbarProps {
   onOpenModal: (modal: "branch" | "stash" | "gitflow-init" | "gitflow-start") => void;
@@ -30,6 +31,8 @@ interface ToolbarProps {
   onToggleLeft: () => void;
   onToggleRight: () => void;
 }
+
+const menuItemClass = "w-full text-left px-3 py-1.5 text-xs dn-hover cursor-pointer";
 
 export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenModal,
@@ -76,79 +79,58 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     }
   };
 
-  const themes: { id: ThemeName; label: string }[] = [
-    { id: "dark", label: "Dark" },
-    { id: "midnight", label: "Midnight" },
-    { id: "light", label: "Light" },
-    { id: "high-contrast", label: "High Contrast" },
-  ];
-
   return (
     <div
-      className="flex items-center justify-between h-11 px-2.5 border-b gap-2 relative z-20 min-w-0"
+      className="flex items-center justify-between h-11 px-2 border-b gap-2 relative z-20 min-w-0"
       style={{
-        backgroundColor: "var(--bg-toolbar)",
-        borderColor: "var(--border-subtle)",
+        backgroundColor: "var(--bg)",
+        borderColor: "var(--line)",
       }}
     >
-      {openMenu && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setOpenMenu(null)}
-        />
-      )}
+      {openMenu && <div className="fixed inset-0 z-40" onClick={() => setOpenMenu(null)} />}
 
       {/* Left: Panel toggle + Undo/Redo + Fetch/Pull/Push */}
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onToggleLeft}
-          className="gk-btn px-2 h-7"
-          style={{
-            backgroundColor: !leftCollapsed ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-            borderColor: !leftCollapsed ? "var(--accent-teal)" : "var(--border-default)",
-            color: !leftCollapsed ? "var(--accent-teal)" : "var(--text-secondary)",
-          }}
+          className="dn-icon-btn w-7 h-7"
+          style={{ color: !leftCollapsed ? "var(--fg)" : undefined }}
+          aria-pressed={!leftCollapsed}
           title="Toggle Left Sidebar (Ctrl+B)"
         >
-          <PanelLeft size={14} />
+          <PanelLeft size={15} />
         </button>
 
-        <div className="flex items-center rounded overflow-hidden border" style={{ borderColor: "var(--border-default)" }}>
+        <div className="flex items-center">
           <button
             type="button"
             disabled={!activeRepoPath || !undoState.canUndo || !!busy}
             onClick={() => runAction("Undo", () => api.undoLastAction(activeRepoPath!))}
-            className="gk-btn px-2 h-7 rounded-none"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" }}
+            className="dn-icon-btn w-7 h-7"
             title={undoState.undoLabel ? `Undo: ${undoState.undoLabel}` : "Undo"}
           >
             <Undo2 size={14} />
           </button>
-          <div className="w-px h-5" style={{ backgroundColor: "var(--border-default)" }} />
           <button
             type="button"
             disabled={!activeRepoPath || !undoState.canRedo || !!busy}
             onClick={() => runAction("Redo", () => api.redoLastAction(activeRepoPath!))}
-            className="gk-btn px-2 h-7 rounded-none"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" }}
+            className="dn-icon-btn w-7 h-7"
             title={undoState.redoLabel ? `Redo: ${undoState.redoLabel}` : "Redo"}
           >
             <Redo2 size={14} />
           </button>
         </div>
 
+        <div className="w-px h-5 mx-0.5" style={{ backgroundColor: "var(--line)" }} />
+
         {/* Fetch */}
         <button
           type="button"
           disabled={!activeRepoPath || !!busy}
           onClick={() => runAction("Fetch", () => api.fetchAll(activeRepoPath!))}
-          className="gk-btn px-2 lg:px-2.5 h-7"
-          style={{
-            backgroundColor: "var(--bg-elevated)",
-            borderColor: "var(--border-default)",
-            color: "var(--text-primary)",
-          }}
+          className="dn-btn px-2 lg:px-2.5 h-7"
           title="Fetch all remotes (--prune)"
         >
           <RefreshCw size={13} className={busy === "Fetch" ? "animate-spin" : ""} />
@@ -161,40 +143,23 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             type="button"
             disabled={!activeRepoPath || !!busy}
             onClick={() => runAction("Pull", () => api.pullRepo(activeRepoPath!, "default"))}
-            className="gk-btn px-2 md:px-2.5 h-7 rounded-r-none"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-default)",
-              color: "var(--text-primary)",
-            }}
+            className="dn-btn px-2 md:px-2.5 h-7"
             title="Pull from upstream"
           >
-            <ArrowDownToLine size={13} style={{ color: "var(--accent-teal)" }} />
+            <ArrowDownToLine size={13} />
             <span className="hidden md:inline">Pull</span>
           </button>
           <button
             type="button"
             disabled={!activeRepoPath || !!busy}
             onClick={() => setOpenMenu(openMenu === "pull" ? null : "pull")}
-            className="gk-btn px-1 h-7 rounded-l-none border-l-0"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-default)",
-              color: "var(--text-secondary)",
-            }}
+            className="dn-btn px-1 h-7 -ml-px"
             title="Pull options"
           >
             <ChevronDown size={12} />
           </button>
           {openMenu === "pull" && (
-            <div
-              className="ok-animate-in absolute left-0 top-8 w-48 rounded-md p-1 z-50 border"
-              style={{
-                backgroundColor: "var(--bg-modal)",
-                borderColor: "var(--border-default)",
-                boxShadow: "var(--shadow-popover)",
-              }}
-            >
+            <div className="dn-animate-in dn-surface absolute left-0 top-8 w-52 py-1 z-50">
               {[
                 { mode: "default" as const, label: "Pull (fast-forward if possible)" },
                 { mode: "ff-only" as const, label: "Pull (fast-forward only)" },
@@ -207,7 +172,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                     setOpenMenu(null);
                     runAction(`Pull (${item.mode})`, () => api.pullRepo(activeRepoPath!, item.mode));
                   }}
-                  className="w-full text-left px-2.5 py-1.5 text-xs rounded gk-hover cursor-pointer"
+                  className={menuItemClass}
                 >
                   {item.label}
                 </button>
@@ -222,47 +187,30 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             type="button"
             disabled={!activeRepoPath || !!busy}
             onClick={() => runAction("Push", () => api.pushRepo(activeRepoPath!, false, false))}
-            className="gk-btn px-2 md:px-2.5 h-7 rounded-r-none"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-default)",
-              color: "var(--text-primary)",
-            }}
+            className="dn-btn px-2 md:px-2.5 h-7"
             title="Push to remote"
           >
-            <ArrowUpFromLine size={13} style={{ color: "var(--accent-green)" }} />
+            <ArrowUpFromLine size={13} />
             <span className="hidden md:inline">Push</span>
           </button>
           <button
             type="button"
             disabled={!activeRepoPath || !!busy}
             onClick={() => setOpenMenu(openMenu === "push" ? null : "push")}
-            className="gk-btn px-1 h-7 rounded-l-none border-l-0"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-default)",
-              color: "var(--text-secondary)",
-            }}
+            className="dn-btn px-1 h-7 -ml-px"
             title="Push options"
           >
             <ChevronDown size={12} />
           </button>
           {openMenu === "push" && (
-            <div
-              className="ok-animate-in absolute left-0 top-8 w-52 rounded-md p-1 z-50 border"
-              style={{
-                backgroundColor: "var(--bg-modal)",
-                borderColor: "var(--border-default)",
-                boxShadow: "var(--shadow-popover)",
-              }}
-            >
+            <div className="dn-animate-in dn-surface absolute left-0 top-8 w-56 py-1 z-50">
               <button
                 type="button"
                 onClick={() => {
                   setOpenMenu(null);
                   runAction("Push", () => api.pushRepo(activeRepoPath!, false, false));
                 }}
-                className="w-full text-left px-2.5 py-1.5 text-xs rounded gk-hover cursor-pointer"
+                className={menuItemClass}
               >
                 Push
               </button>
@@ -272,9 +220,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                   setOpenMenu(null);
                   runAction("Push + Tags", () => api.pushRepo(activeRepoPath!, false, true));
                 }}
-                className="w-full text-left px-2.5 py-1.5 text-xs rounded gk-hover cursor-pointer"
+                className={menuItemClass}
               >
-                Push with Tags
+                Push with tags
               </button>
               <button
                 type="button"
@@ -284,10 +232,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                     api.pushRepo(activeRepoPath!, true, false)
                   );
                 }}
-                className="w-full text-left px-2.5 py-1.5 text-xs rounded gk-hover cursor-pointer"
-                style={{ color: "var(--accent-amber)" }}
+                className={menuItemClass}
+                style={{ color: "var(--warning)" }}
               >
-                Force Push (--force-with-lease)
+                Force push (--force-with-lease)
               </button>
             </div>
           )}
@@ -300,37 +248,29 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           disabled={!activeRepoPath}
           onClick={() => onOpenModal("branch")}
-          className="gk-btn px-2 md:px-2.5 h-7"
-          style={{
-            backgroundColor: "var(--bg-elevated)",
-            borderColor: "var(--border-default)",
-            color: "var(--text-primary)",
-          }}
+          className="dn-btn px-2 md:px-2.5 h-7"
           title="Create Branch"
         >
-          <GitBranch size={13} style={{ color: "var(--accent-purple)" }} />
+          <GitBranch size={13} />
           <span className="hidden md:inline">Branch</span>
         </button>
 
-        <div className="flex items-center rounded overflow-hidden border" style={{ borderColor: "var(--border-default)" }}>
+        <div className="flex items-center">
           <button
             type="button"
             disabled={!activeRepoPath || !!busy}
             onClick={() => onOpenModal("stash")}
-            className="gk-btn px-2 lg:px-2.5 h-7 rounded-none"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-primary)" }}
+            className="dn-btn px-2 lg:px-2.5 h-7"
             title="Stash current changes"
           >
             <Archive size={13} />
             <span className="hidden lg:inline">Stash</span>
           </button>
-          <div className="w-px h-5" style={{ backgroundColor: "var(--border-default)" }} />
           <button
             type="button"
             disabled={!activeRepoPath || !!busy}
             onClick={() => runAction("Pop Stash", () => api.popStash(activeRepoPath!, 0))}
-            className="gk-btn px-2 h-7 rounded-none"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}
+            className="dn-btn px-2 h-7 -ml-px"
             title="Pop latest stash (stash@{0})"
           >
             Pop
@@ -340,18 +280,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <button
           type="button"
           disabled={!activeRepoPath}
-          onClick={() =>
-            onOpenModal(gitflow?.initialized ? "gitflow-start" : "gitflow-init")
-          }
-          className="gk-btn px-2 xl:px-2.5 h-7"
-          style={{
-            backgroundColor: "var(--bg-elevated)",
-            borderColor: "var(--border-default)",
-            color: "var(--text-primary)",
-          }}
+          onClick={() => onOpenModal(gitflow?.initialized ? "gitflow-start" : "gitflow-init")}
+          className="dn-btn px-2 xl:px-2.5 h-7"
           title="GitFlow Workflow"
         >
-          <Workflow size={13} style={{ color: "var(--accent-teal)" }} />
+          <Workflow size={13} />
           <span className="hidden xl:inline">GitFlow</span>
         </button>
 
@@ -359,27 +292,18 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           disabled={!activeRepoPath}
           onClick={() => setPatchModalOpen(true, "create")}
-          className="gk-btn px-2 xl:px-2.5 h-7"
-          style={{
-            backgroundColor: "var(--bg-elevated)",
-            borderColor: "var(--border-default)",
-            color: "var(--text-primary)",
-          }}
+          className="dn-btn px-2 xl:px-2.5 h-7"
           title="Create, Share (Gist) or Apply Git Patch"
         >
-          <FileDiff size={13} style={{ color: "var(--accent-blue)" }} />
+          <FileDiff size={13} />
           <span className="hidden xl:inline">Patch</span>
         </button>
 
         <button
           type="button"
           onClick={() => setTerminalOpen(!terminalOpen)}
-          className="gk-btn px-2 xl:px-2.5 h-7"
-          style={{
-            backgroundColor: terminalOpen ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-            borderColor: terminalOpen ? "var(--accent-teal)" : "var(--border-default)",
-            color: terminalOpen ? "var(--accent-teal)" : "var(--text-primary)",
-          }}
+          className={`dn-btn px-2 xl:px-2.5 h-7 ${terminalOpen ? "dn-btn-on" : ""}`}
+          aria-pressed={terminalOpen}
           title="Toggle Built-in Terminal (Ctrl+`)"
         >
           <Terminal size={13} />
@@ -388,28 +312,27 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       </div>
 
       {/* Right: Search, Command Palette, Theme Switcher, Right Inspector Toggle */}
-      <div className="flex items-center gap-1.5 min-w-0">
+      <div className="flex items-center gap-1 min-w-0">
         <div className="relative min-w-0">
           <Search
             size={13}
             className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"
-            style={{ color: "var(--text-muted)" }}
+            style={{ color: "var(--muted)" }}
           />
           <input
-            id="ok-commit-search"
+            id="dn-commit-search"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search (Ctrl+F)..."
+            placeholder="Search (Ctrl+F)"
             disabled={!activeRepoPath}
-            className="gk-input pl-7 pr-6 h-7 w-24 sm:w-32 md:w-40 lg:w-52 min-w-0 text-xs"
+            className="dn-input pl-7 pr-6 h-7 w-24 sm:w-32 md:w-40 lg:w-52 min-w-0 text-xs"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded gk-hover cursor-pointer"
-              style={{ color: "var(--text-muted)" }}
+              className="dn-icon-btn absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5"
               title="Clear search"
             >
               <X size={11} />
@@ -420,42 +343,27 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          className="gk-btn px-2 h-7 shrink-0"
-          style={{
-            backgroundColor: "var(--bg-elevated)",
-            borderColor: "var(--border-default)",
-            color: "var(--text-secondary)",
-          }}
+          className="dn-icon-btn h-7 px-1.5 gap-1.5 shrink-0"
           title="Fuzzy Command Palette (Ctrl+P / Ctrl+K)"
         >
-          <Command size={13} />
-          <span className="text-[11px] hidden 2xl:inline">Ctrl+P</span>
+          <Command size={14} />
+          <span className="mono text-[11px] hidden 2xl:inline">Ctrl+P</span>
         </button>
 
         <div className="relative shrink-0">
           <button
             type="button"
             onClick={() => setOpenMenu(openMenu === "theme" ? null : "theme")}
-            className="gk-btn px-2 h-7"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-default)",
-              color: "var(--text-secondary)",
-            }}
+            className="dn-icon-btn w-7 h-7"
+            style={{ color: openMenu === "theme" ? "var(--fg)" : undefined }}
             title="Switch Theme"
           >
-            <Palette size={13} />
+            <Palette size={14} />
           </button>
           {openMenu === "theme" && (
-            <div
-              className="ok-animate-in absolute right-0 top-8 w-44 rounded-md p-1 z-50 border"
-              style={{
-                backgroundColor: "var(--bg-modal)",
-                borderColor: "var(--border-default)",
-                boxShadow: "var(--shadow-popover)",
-              }}
-            >
-              {themes.map((t) => (
+            <div className="dn-animate-in dn-surface absolute right-0 top-8 w-44 py-1 z-50">
+              <div className="dn-label px-3 pt-1.5 pb-1">Theme</div>
+              {THEME_OPTIONS.map((t) => (
                 <button
                   key={t.id}
                   type="button"
@@ -463,13 +371,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                     setTheme(t.id);
                     setOpenMenu(null);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 text-xs rounded gk-hover cursor-pointer flex items-center justify-between"
-                  style={{
-                    color: config.theme === t.id ? "var(--accent-teal)" : "var(--text-primary)",
-                  }}
+                  className={`${menuItemClass} flex items-center justify-between ${
+                    config.theme === t.id ? "dn-selected" : ""
+                  }`}
                 >
                   <span>{t.label}</span>
-                  {config.theme === t.id && <span>●</span>}
+                  {config.theme === t.id && <Check size={12} />}
                 </button>
               ))}
             </div>
@@ -479,15 +386,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <button
           type="button"
           onClick={onToggleRight}
-          className="gk-btn px-2 h-7 shrink-0"
-          style={{
-            backgroundColor: !rightCollapsed ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-            borderColor: !rightCollapsed ? "var(--accent-teal)" : "var(--border-default)",
-            color: !rightCollapsed ? "var(--accent-teal)" : "var(--text-secondary)",
-          }}
+          className="dn-icon-btn w-7 h-7 shrink-0"
+          style={{ color: !rightCollapsed ? "var(--fg)" : undefined }}
+          aria-pressed={!rightCollapsed}
           title="Toggle Right Inspector (Ctrl+Shift+B)"
         >
-          <PanelRight size={14} />
+          <PanelRight size={15} />
         </button>
       </div>
     </div>

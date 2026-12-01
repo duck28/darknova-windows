@@ -88,14 +88,14 @@ export const DiffViewer: React.FC = () => {
     <div
       ref={rootRef}
       className="flex-1 h-full flex flex-col overflow-hidden min-w-0"
-      style={{ backgroundColor: "var(--bg-canvas)" }}
+      style={{ backgroundColor: "var(--bg)" }}
     >
       {/* Top Diff Header */}
       <div
         className="min-h-10 py-1.5 px-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
         style={{
-          backgroundColor: "var(--bg-chrome)",
-          borderColor: "var(--border-subtle)",
+          backgroundColor: "var(--bg)",
+          borderColor: "var(--line)",
         }}
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -103,8 +103,8 @@ export const DiffViewer: React.FC = () => {
             {diffTarget.filePath}
           </span>
           <span
-            className="px-1.5 py-0.5 rounded text-[10px] uppercase font-semibold shrink-0"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-teal)" }}
+            className="dn-label px-1.5 h-5 flex items-center shrink-0 border"
+            style={{ borderColor: "var(--line-strong)" }}
           >
             {centerMode === "blame"
               ? "Blame"
@@ -115,52 +115,39 @@ export const DiffViewer: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            onClick={() => openDiff(diffTarget)}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{
-              backgroundColor: centerMode === "diff" ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-              color: centerMode === "diff" ? "var(--accent-teal)" : "var(--text-primary)",
-              borderColor: "var(--border-default)",
-            }}
-          >
-            Diff
-          </button>
-          <button
-            onClick={() => openBlame(diffTarget.filePath, diffTarget.sha)}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{
-              backgroundColor: centerMode === "blame" ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-              color: centerMode === "blame" ? "var(--accent-teal)" : "var(--text-primary)",
-              borderColor: "var(--border-default)",
-            }}
-            title="Blame"
-          >
-            <FileCode2 size={12} />
-            {!compactHeader && <span>Blame</span>}
-          </button>
-          <button
-            onClick={() => openFileHistory(diffTarget.filePath)}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{
-              backgroundColor: centerMode === "history" ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-              color: centerMode === "history" ? "var(--accent-teal)" : "var(--text-primary)",
-              borderColor: "var(--border-default)",
-            }}
-            title="File History"
-          >
-            <History size={12} />
-            {!compactHeader && <span>History</span>}
-          </button>
+          <div className="dn-seg h-7">
+            <button
+              onClick={() => openDiff(diffTarget)}
+              className={`dn-label px-2.5 ${centerMode === "diff" ? "active" : ""}`}
+            >
+              Diff
+            </button>
+            <button
+              onClick={() => openBlame(diffTarget.filePath, diffTarget.sha)}
+              className={`dn-label px-2.5 flex items-center gap-1.5 ${
+                centerMode === "blame" ? "active" : ""
+              }`}
+              title="Blame"
+            >
+              <FileCode2 size={12} />
+              {!compactHeader && <span>Blame</span>}
+            </button>
+            <button
+              onClick={() => openFileHistory(diffTarget.filePath)}
+              className={`dn-label px-2.5 flex items-center gap-1.5 ${
+                centerMode === "history" ? "active" : ""
+              }`}
+              title="File History"
+            >
+              <History size={12} />
+              {!compactHeader && <span>History</span>}
+            </button>
+          </div>
 
           {centerMode === "diff" && paneWidth >= 620 && (
             <button
               onClick={() => setSplitMode((v) => !v)}
-              className="gk-btn px-2 py-1 text-xs"
-              style={{
-                backgroundColor: "var(--bg-elevated)",
-                borderColor: "var(--border-default)",
-              }}
+              className="dn-btn px-2 h-7"
               title="Toggle Unified / Split Diff"
             >
               {splitMode ? <Rows2 size={13} /> : <Columns2 size={13} />}
@@ -170,11 +157,7 @@ export const DiffViewer: React.FC = () => {
 
           <button
             onClick={closeCenterOverlay}
-            className="gk-btn px-2 py-1 text-xs"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-default)",
-            }}
+            className="dn-btn px-2 h-7"
             title="Close and return to Commit Graph"
           >
             <X size={13} />
@@ -189,24 +172,24 @@ export const DiffViewer: React.FC = () => {
           {blameLines.map((line) => (
             <div
               key={line.lineNumber}
-              className="flex border-b gk-hover min-w-max"
-              style={{ borderColor: "var(--border-subtle)" }}
+              className="flex border-b dn-hover min-w-max"
+              style={{ borderColor: "var(--line)" }}
             >
               <div
                 className="w-36 lg:w-52 shrink-0 px-2 py-0.5 border-r flex items-center justify-between gap-2 truncate"
                 style={{
-                  borderColor: "var(--border-subtle)",
-                  backgroundColor: "var(--bg-sidebar)",
-                  color: "var(--text-muted)",
+                  borderColor: "var(--line)",
+                  backgroundColor: "var(--panel)",
+                  color: "var(--muted)",
                 }}
                 title={`${line.shortSha} · ${line.author} · ${line.summary}`}
               >
                 <span className="truncate">{line.author}</span>
-                <span className="shrink-0" style={{ color: "var(--accent-teal)" }}>{line.shortSha}</span>
+                <span className="shrink-0" style={{ color: "var(--soft)" }}>{line.shortSha}</span>
               </div>
               <div
                 className="w-10 shrink-0 px-1.5 py-0.5 text-right select-none"
-                style={{ color: "var(--text-muted)" }}
+                style={{ color: "var(--muted)" }}
               >
                 {line.lineNumber}
               </div>
@@ -220,23 +203,23 @@ export const DiffViewer: React.FC = () => {
 
       {/* File History Mode */}
       {centerMode === "history" && (
-        <div className="flex-1 overflow-auto p-3 flex flex-col gap-1.5">
+        <div className="flex-1 overflow-auto flex flex-col">
           {fileHistoryCommits.map((c) => (
             <div
               key={c.sha}
               onClick={() =>
                 openDiff({ filePath: diffTarget.filePath, mode: "commit", sha: c.sha })
               }
-              className="p-2.5 rounded border cursor-pointer hover:bg-white/5 flex items-center justify-between gap-3"
-              style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-elevated)" }}
+              className="px-3 py-2 border-b cursor-pointer dn-hover flex items-center justify-between gap-3"
+              style={{ borderColor: "var(--line)" }}
             >
               <div className="min-w-0">
                 <div className="text-xs font-semibold truncate">{c.subject}</div>
-                <div className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
                   {c.authorName} · {formatRelativeTime(c.authorTimestamp)}
                 </div>
               </div>
-              <span className="mono text-xs shrink-0" style={{ color: "var(--accent-teal)" }}>
+              <span className="mono text-xs shrink-0" style={{ color: "var(--soft)" }}>
                 {c.shortSha}
               </span>
             </div>
@@ -248,12 +231,14 @@ export const DiffViewer: React.FC = () => {
       {centerMode === "diff" && currentDiff && (
         <div className="flex-1 overflow-auto p-3 flex flex-col gap-4">
           {currentDiff.isBinary ? (
-            <div className="text-sm text-center py-12" style={{ color: "var(--text-muted)" }}>
-              Binary file changed — visual text diff unavailable.
+            <div className="text-center py-12 flex flex-col gap-2" style={{ color: "var(--muted)" }}>
+              <div className="dn-display text-2xl">Binary file</div>
+              <div className="text-xs">Changed, but there is no text diff to show.</div>
             </div>
           ) : currentDiff.hunks.length === 0 ? (
-            <div className="text-sm text-center py-12" style={{ color: "var(--text-muted)" }}>
-              No textual changes in this view.
+            <div className="text-center py-12 flex flex-col gap-2" style={{ color: "var(--muted)" }}>
+              <div className="dn-display text-2xl">No changes</div>
+              <div className="text-xs">No textual changes in this view.</div>
             </div>
           ) : (
             currentDiff.hunks.map((hunk) => {
@@ -261,18 +246,18 @@ export const DiffViewer: React.FC = () => {
               return (
                 <div
                   key={hunk.index}
-                  className="rounded border overflow-hidden"
-                  style={{ borderColor: "var(--border-default)" }}
+                  className="border overflow-hidden"
+                  style={{ borderColor: "var(--line-strong)" }}
                 >
                   {/* Hunk Toolbar */}
                   <div
                     className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs border-b"
                     style={{
                       backgroundColor: "var(--diff-hunk-bg)",
-                      borderColor: "var(--border-subtle)",
+                      borderColor: "var(--line)",
                     }}
                   >
-                    <span className="mono text-[11px] truncate" style={{ color: "var(--accent-blue)" }}>
+                    <span className="mono text-[11px] truncate" style={{ color: "var(--muted)" }}>
                       {hunk.header}
                     </span>
                     {canStageLines && (
@@ -286,18 +271,12 @@ export const DiffViewer: React.FC = () => {
                                 selected
                               )
                             }
-                            className="gk-btn px-2 py-0.5 text-[11px]"
-                            style={{
-                              backgroundColor: isUnstaged
-                                ? "var(--accent-green)"
-                                : "var(--accent-amber)",
-                              color: "#fff",
-                            }}
+                            className="dn-btn dn-btn-primary px-2 h-6 min-h-0"
                           >
                             <Check size={11} />
                             {isUnstaged
-                              ? `Stage ${selected.length} Line(s)`
-                              : `Unstage ${selected.length} Line(s)`}
+                              ? `Stage ${selected.length} line(s)`
+                              : `Unstage ${selected.length} line(s)`}
                           </button>
                         )}
                         {isUnstaged && (
@@ -307,29 +286,19 @@ export const DiffViewer: React.FC = () => {
                                 runHunkAction(hunk.index, "discard");
                               }
                             }}
-                            className="gk-btn px-2 py-0.5 text-[11px]"
-                            style={{
-                              backgroundColor: "var(--accent-red-soft)",
-                              color: "var(--accent-red)",
-                            }}
+                            className="dn-btn dn-btn-danger px-2 h-6 min-h-0"
                           >
-                            <RotateCcw size={11} /> Discard Hunk
+                            <RotateCcw size={11} /> Discard hunk
                           </button>
                         )}
                         <button
                           onClick={() =>
                             runHunkAction(hunk.index, isUnstaged ? "stage" : "unstage")
                           }
-                          className="gk-btn px-2 py-0.5 text-[11px]"
-                          style={{
-                            backgroundColor: isUnstaged
-                              ? "var(--accent-green-soft)"
-                              : "var(--accent-amber-soft)",
-                            color: isUnstaged ? "var(--accent-green)" : "var(--accent-amber)",
-                          }}
+                          className="dn-btn px-2 h-6 min-h-0"
                         >
                           {isUnstaged ? <Plus size={11} /> : <Minus size={11} />}
-                          {isUnstaged ? "Stage Hunk" : "Unstage Hunk"}
+                          {isUnstaged ? "Stage hunk" : "Unstage hunk"}
                         </button>
                       </div>
                     )}
@@ -352,7 +321,7 @@ export const DiffViewer: React.FC = () => {
                             ? "var(--diff-add-text)"
                             : line.kind === "del"
                             ? "var(--diff-del-text)"
-                            : "var(--text-primary)";
+                            : "var(--fg)";
                         return (
                           <div
                             key={lIdx}
@@ -360,11 +329,11 @@ export const DiffViewer: React.FC = () => {
                               if (canStageLines && isMod) toggleLineSelection(hunk.index, lIdx);
                             }}
                             style={{
-                              backgroundColor: isSel ? "var(--accent-teal-soft)" : bg,
+                              backgroundColor: isSel ? "var(--selection)" : bg,
                               color,
                             }}
                             className={`flex leading-5 ${
-                              canStageLines && isMod ? "cursor-pointer hover:brightness-110" : ""
+                              canStageLines && isMod ? "cursor-pointer" : ""
                             }`}
                           >
                             {canStageLines && (
@@ -386,7 +355,7 @@ export const DiffViewer: React.FC = () => {
                             </span>
                             <span
                               className="w-11 shrink-0 px-1.5 text-right select-none opacity-60 border-r"
-                              style={{ borderColor: "var(--border-subtle)" }}
+                              style={{ borderColor: "var(--line)" }}
                             >
                               {line.newLine ?? ""}
                             </span>
@@ -400,7 +369,7 @@ export const DiffViewer: React.FC = () => {
                     </div>
                   ) : (
                     /* Split Side-by-Side View */
-                    <div className="grid grid-cols-2 mono text-xs divide-x" style={{ borderColor: "var(--border-subtle)" }}>
+                    <div className="grid grid-cols-2 mono text-xs divide-x divide-[var(--line)]">
                       <div className="min-w-0 overflow-x-auto">
                         {hunk.lines
                           .filter((l) => l.kind !== "add")
@@ -413,7 +382,7 @@ export const DiffViewer: React.FC = () => {
                                 color:
                                   line.kind === "del"
                                     ? "var(--diff-del-text)"
-                                    : "var(--text-primary)",
+                                    : "var(--fg)",
                               }}
                               className="flex leading-5 min-w-max"
                             >
@@ -441,7 +410,7 @@ export const DiffViewer: React.FC = () => {
                                 color:
                                   line.kind === "add"
                                     ? "var(--diff-add-text)"
-                                    : "var(--text-primary)",
+                                    : "var(--fg)",
                               }}
                               className="flex leading-5 min-w-max"
                             >

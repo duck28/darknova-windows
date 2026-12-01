@@ -134,24 +134,21 @@ export const OpenWorkspaceModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ok-animate-in w-[680px] max-w-[94vw] h-[560px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
-        style={{
-          backgroundColor: "var(--bg-modal)",
-          borderColor: "var(--border-default)",
-          boxShadow: "var(--shadow-popover)",
-        }}
+        className="dn-animate-in dn-surface w-[680px] max-w-[94vw] h-[560px] max-h-[90vh] flex flex-col overflow-hidden"
       >
         <div
-          className="px-4 py-3 border-b flex items-center justify-between"
-          style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+          className="pl-4 pr-2 h-12 border-b flex items-center justify-between gap-2"
+          style={{ borderColor: "var(--line)" }}
         >
-          <div className="flex items-center gap-2">
-            <FolderSearch size={16} style={{ color: "var(--accent-teal)" }} />
-            <h2 className="text-sm font-semibold">Open Workspace — Recursive Git Discovery</h2>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <FolderSearch size={16} className="shrink-0" />
+            <h2 className="dn-heading text-lg m-0 truncate">Open workspace</h2>
+            <span className="dn-label hidden sm:inline">Recursive discovery</span>
           </div>
           <button
             onClick={() => setOpenWorkspaceModalOpen(false)}
-            className="p-1 rounded hover:bg-white/10 cursor-pointer"
+            className="dn-icon-btn w-8 h-8 shrink-0"
+            title="Close"
           >
             <X size={16} />
           </button>
@@ -164,20 +161,19 @@ export const OpenWorkspaceModal: React.FC = () => {
               value={rootPath}
               onChange={(e) => setRootPath(e.target.value)}
               placeholder="Choose or paste a parent directory (e.g. C:\Users\...\Git)"
-              className="gk-input flex-1 min-w-[220px] text-xs mono"
+              className="dn-input flex-1 min-w-[220px] text-xs mono"
             />
             <button
               type="button"
               onClick={handleBrowse}
-              className="gk-btn px-3 py-1.5 text-xs"
-              style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+              className="dn-btn dn-btn-primary px-3"
             >
-              Browse Folder...
+              Browse folder...
             </button>
             <select
               value={maxDepth}
               onChange={(e) => setMaxDepth(Number(e.target.value))}
-              className="gk-input text-xs"
+              className="dn-input text-xs"
               title="Maximum recursion depth"
             >
               {[2, 3, 4, 5, 6, 8].map((d) => (
@@ -190,8 +186,7 @@ export const OpenWorkspaceModal: React.FC = () => {
               type="button"
               disabled={scanning || !rootPath.trim()}
               onClick={() => runScan(rootPath, maxDepth)}
-              className="gk-btn px-2.5 py-1.5 text-xs"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+              className="dn-btn px-2.5"
             >
               <RefreshCw size={12} className={scanning ? "animate-spin" : ""} /> Scan
             </button>
@@ -202,8 +197,8 @@ export const OpenWorkspaceModal: React.FC = () => {
             <input
               value={workspaceName}
               onChange={(e) => setWorkspaceName(e.target.value)}
-              placeholder="Workspace Name"
-              className="gk-input text-xs w-full sm:w-52"
+              placeholder="Workspace name"
+              className="dn-input text-xs w-full sm:w-52"
             />
 
             <div className="flex flex-wrap items-center gap-2 flex-1 justify-end min-w-0">
@@ -211,30 +206,28 @@ export const OpenWorkspaceModal: React.FC = () => {
                 <Search
                   size={12}
                   className="absolute left-2.5 top-1/2 -translate-y-1/2"
-                  style={{ color: "var(--text-muted)" }}
+                  style={{ color: "var(--muted)" }}
                 />
                 <input
                   value={filterText}
                   onChange={(e) => setFilterText(e.target.value)}
                   placeholder="Filter discovered repos..."
-                  className="gk-input pl-7 text-xs w-full sm:w-44"
+                  className="dn-input pl-7 text-xs w-full sm:w-44"
                 />
               </div>
               <button
                 type="button"
                 disabled={repos.length === 0}
                 onClick={() => setSelectedPaths(new Set(repos.map((r) => r.path)))}
-                className="text-xs underline cursor-pointer disabled:opacity-40"
-                style={{ color: "var(--accent-teal)" }}
+                className="dn-btn px-2"
               >
-                Select All
+                Select all
               </button>
               <button
                 type="button"
                 disabled={repos.length === 0}
                 onClick={() => setSelectedPaths(new Set())}
-                className="text-xs underline cursor-pointer disabled:opacity-40"
-                style={{ color: "var(--text-secondary)" }}
+                className="dn-btn px-2"
               >
                 Clear
               </button>
@@ -243,20 +236,20 @@ export const OpenWorkspaceModal: React.FC = () => {
 
           {/* Discovered Repos List */}
           <div
-            className="flex-1 min-h-0 rounded border overflow-y-auto p-1.5 flex flex-col gap-1"
-            style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border-subtle)" }}
+            className="flex-1 min-h-0 border-t border-b overflow-y-auto flex flex-col"
+            style={{ borderColor: "var(--line)" }}
           >
             {scanning ? (
-              <div className="flex items-center justify-center h-full text-xs" style={{ color: "var(--text-secondary)" }}>
+              <div className="flex items-center justify-center h-full text-xs" style={{ color: "var(--soft)" }}>
                 <RefreshCw size={15} className="animate-spin mr-2" /> Scanning folder tree for Git repositories...
               </div>
             ) : !hasScanned ? (
-              <div className="flex flex-col items-center justify-center h-full gap-2 text-xs" style={{ color: "var(--text-muted)" }}>
-                <Layers size={26} />
+              <div className="flex flex-col items-center justify-center h-full gap-2 text-xs text-center px-4" style={{ color: "var(--muted)" }}>
+                <Layers size={22} />
                 <span>Pick a parent folder to recursively discover all Git repositories inside it.</span>
               </div>
             ) : filteredRepos.length === 0 ? (
-              <div className="flex items-center justify-center h-full text-xs" style={{ color: "var(--text-muted)" }}>
+              <div className="flex items-center justify-center h-full text-xs" style={{ color: "var(--muted)" }}>
                 No Git repositories found{filterText ? " matching filter" : " in this folder"}.
               </div>
             ) : (
@@ -266,21 +259,21 @@ export const OpenWorkspaceModal: React.FC = () => {
                   <div
                     key={repo.path}
                     onClick={() => toggleRepo(repo.path)}
-                    className="flex items-center justify-between px-2.5 py-2 rounded text-xs cursor-pointer hover:bg-white/5"
-                    style={{
-                      backgroundColor: checked ? "var(--accent-teal-soft)" : "transparent",
-                    }}
+                    className={`flex items-center justify-between px-2.5 py-2 text-xs cursor-pointer border-b dn-hover ${
+                      checked ? "dn-selected" : ""
+                    }`}
+                    style={{ borderColor: "var(--line)" }}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {checked ? (
-                        <CheckSquare size={15} style={{ color: "var(--accent-teal)" }} className="shrink-0" />
+                        <CheckSquare size={15} style={{ color: "var(--fg)" }} className="shrink-0" />
                       ) : (
-                        <Square size={15} style={{ color: "var(--text-muted)" }} className="shrink-0" />
+                        <Square size={15} style={{ color: "var(--muted)" }} className="shrink-0" />
                       )}
-                      <FolderGit2 size={14} style={{ color: "var(--accent-teal)" }} className="shrink-0" />
+                      <FolderGit2 size={14} style={{ color: "var(--soft)" }} className="shrink-0" />
                       <div className="min-w-0">
                         <div className="font-semibold truncate">{repo.name}</div>
-                        <div className="text-[11px] mono truncate" style={{ color: "var(--text-muted)" }}>
+                        <div className="text-[11px] mono truncate" style={{ color: "var(--muted)" }}>
                           {repo.relativePath}
                         </div>
                       </div>
@@ -288,15 +281,16 @@ export const OpenWorkspaceModal: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0">
                       {repo.dirtyCount > 0 && (
                         <span
-                          className="px-1.5 py-0.5 rounded text-[10px]"
-                          style={{ backgroundColor: "var(--accent-amber-soft)", color: "var(--accent-amber)" }}
+                          className="mono flex items-center gap-1.5 text-[10.5px]"
+                          style={{ color: "var(--warning)" }}
                         >
-                          {repo.dirtyCount} dirty
+                          <span className="dn-dot" style={{ backgroundColor: "var(--warning)" }} />
+                          {repo.dirtyCount}
                         </span>
                       )}
                       <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px]"
-                        style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}
+                        className="mono inline-flex items-center gap-1 px-1.5 text-[11px] border"
+                        style={{ borderColor: "var(--line-strong)", color: "var(--soft)" }}
                       >
                         <GitBranch size={10} />
                         {repo.branch || "HEAD"}
@@ -309,15 +303,15 @@ export const OpenWorkspaceModal: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              {selectedPaths.size} of {repos.length} repository(ies) selected
+            <span className="text-xs" style={{ color: "var(--soft)" }}>
+              <span className="mono">{selectedPaths.size}</span> of{" "}
+              <span className="mono">{repos.length}</span> repository(ies) selected
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setOpenWorkspaceModalOpen(false)}
-                className="gk-btn px-3 py-1.5 text-xs"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                className="dn-btn px-3"
               >
                 Cancel
               </button>
@@ -325,10 +319,9 @@ export const OpenWorkspaceModal: React.FC = () => {
                 type="button"
                 disabled={selectedPaths.size === 0 || scanning}
                 onClick={handleCreate}
-                className="gk-btn px-4 py-1.5 text-xs font-semibold"
-                style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                className="dn-btn dn-btn-primary px-4"
               >
-                Open Workspace ({selectedPaths.size})
+                Open workspace ({selectedPaths.size})
               </button>
             </div>
           </div>

@@ -1,13 +1,13 @@
 [package]
-name = "tako"
-version = "0.1.0"
+name = "darknova"
+version = "0.2.0"
 description = "Free and open-source desktop Git client"
-authors = ["Tako Contributors"]
+authors = ["Darknova Contributors"]
 license = "MIT"
 edition = "2021"
 
 [lib]
-name = "tako_lib"
+name = "darknova_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

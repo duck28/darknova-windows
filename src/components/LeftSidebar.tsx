@@ -154,15 +154,15 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             key={br.fullName}
             draggable
             onDragStart={(e) => {
-              e.dataTransfer.setData("text/tako-branch", br.name);
+              e.dataTransfer.setData("text/darknova-branch", br.name);
             }}
             onDragOver={(e) => {
-              if (e.dataTransfer.types.includes("text/tako-branch")) {
+              if (e.dataTransfer.types.includes("text/darknova-branch")) {
                 e.preventDefault();
               }
             }}
             onDrop={(e) => {
-              const source = e.dataTransfer.getData("text/tako-branch");
+              const source = e.dataTransfer.getData("text/darknova-branch");
               if (source && source !== br.name) {
                 e.preventDefault();
                 setDragDropChoice({ source, target: br.name, x: e.clientX, y: e.clientY });
@@ -172,23 +172,23 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             onClick={() => setBranchFilter(branchFilter === br.name ? "" : br.name)}
             style={{
               paddingLeft: `${12 + depth * 12}px`,
-              backgroundColor: br.isHead
-                ? "var(--accent-teal-soft)"
-                : branchFilter === br.name
-                ? "var(--bg-active)"
-                : "transparent",
-              color: br.isHead ? "var(--accent-teal)" : "var(--text-primary)",
+              color: br.isHead ? "var(--fg)" : "var(--soft)",
             }}
-            className="group flex items-center justify-between gap-1 pr-2 py-1 text-xs cursor-pointer hover:bg-white/5 rounded mx-1 min-w-0"
+            className={`group flex items-center justify-between gap-1 pr-2 py-1 text-xs cursor-pointer dn-hover min-w-0 ${
+              branchFilter === br.name ? "dn-selected" : ""
+            }`}
             title={`Double-click to checkout ${br.name} (or drag onto another branch)`}
           >
             <div className="flex items-center gap-1.5 min-w-0">
               <Laptop size={12} className="shrink-0 opacity-75" />
               <span className={`truncate ${br.isHead ? "font-semibold" : ""}`}>{node.name}</span>
+              {br.isHead && (
+                <span className="dn-dot" style={{ backgroundColor: "var(--fg)" }} title="Checked out (HEAD)" />
+              )}
             </div>
             <div className="flex items-center gap-1 shrink-0">
               {(br.ahead > 0 || br.behind > 0) && (
-                <span className="text-[10px] px-1 rounded whitespace-nowrap" style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}>
+                <span className="mono text-[10.5px] px-1 whitespace-nowrap border" style={{ borderColor: "var(--line-strong)", color: "var(--soft)" }}>
                   {br.ahead > 0 ? `↑${br.ahead}` : ""}
                   {br.behind > 0 ? `↓${br.behind}` : ""}
                 </span>
@@ -199,7 +199,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                     e.stopPropagation();
                     handleDeleteBranch(br.name);
                   }}
-                  className="opacity-0 group-hover:opacity-70 hover:!opacity-100 p-0.5 cursor-pointer"
+                  className="dn-icon-btn w-5 h-5 opacity-0 group-hover:opacity-70 hover:!opacity-100"
                   title="Delete branch"
                 >
                   <Trash2 size={11} />
@@ -217,11 +217,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             onClick={() =>
               setCollapsedFolders((s) => ({ ...s, [node.fullPath]: !s[node.fullPath] }))
             }
-            style={{ paddingLeft: `${10 + depth * 12}px`, color: "var(--text-secondary)" }}
-            className="flex items-center gap-1.5 py-1 text-xs cursor-pointer hover:bg-white/5 rounded mx-1 min-w-0"
+            style={{ paddingLeft: `${10 + depth * 12}px`, color: "var(--soft)" }}
+            className="flex items-center gap-1.5 py-1 text-xs cursor-pointer dn-hover min-w-0"
           >
             {isCollapsed ? <ChevronRight size={12} className="shrink-0" /> : <ChevronDown size={12} className="shrink-0" />}
-            <Folder size={12} className="shrink-0" style={{ color: "var(--accent-teal)" }} />
+            <Folder size={12} className="shrink-0" />
             <span className="truncate">{node.name}</span>
           </div>
           {!isCollapsed && renderBranchNodes(node.children, depth + 1)}
@@ -239,8 +239,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
   }> = ({ id, icon, title, count, onAdd }) => (
     <div
       onClick={() => toggleSection(id)}
-      className="flex items-center justify-between gap-1 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider cursor-pointer hover:bg-white/5 min-w-0"
-      style={{ color: "var(--text-secondary)" }}
+      className="dn-label flex items-center justify-between gap-1 pl-2.5 pr-1.5 h-8 border-t cursor-pointer dn-hover min-w-0 first-of-type:border-t-0"
+      style={{ borderColor: "var(--line)", color: openSections[id] ? "var(--soft)" : "var(--muted)" }}
     >
       <div className="flex items-center gap-1.5 min-w-0">
         {openSections[id] ? <ChevronDown size={12} className="shrink-0" /> : <ChevronRight size={12} className="shrink-0" />}
@@ -248,8 +248,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
         <span className="truncate">{title}</span>
         {count !== undefined && (
           <span
-            className="px-1.5 py-0 rounded-full text-[10px] shrink-0"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)" }}
+            className="mono text-[10.5px] tracking-normal shrink-0"
+            style={{ color: "var(--muted)" }}
           >
             {count}
           </span>
@@ -261,7 +261,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             e.stopPropagation();
             onAdd();
           }}
-          className="p-0.5 rounded hover:bg-white/10 cursor-pointer shrink-0"
+          className="dn-icon-btn w-5 h-5 shrink-0"
           title={`Add ${title}`}
         >
           <Plus size={12} />
@@ -274,18 +274,21 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
     <aside
       style={{
         width,
-        backgroundColor: "var(--bg-sidebar)",
-        borderColor: "var(--border-subtle)",
+        backgroundColor: "var(--panel)",
+        borderColor: "var(--line)",
       }}
       className="h-full border-r flex flex-col overflow-y-auto overflow-x-hidden shrink-0 relative min-w-0"
     >
       {branchFilter && (
         <div
-          className="mx-2 mt-2 px-2 py-1 rounded text-[11px] flex items-center justify-between gap-1 min-w-0"
-          style={{ backgroundColor: "var(--accent-teal-soft)", color: "var(--accent-teal)" }}
+          className="px-2.5 py-1.5 text-[11px] flex items-center justify-between gap-1 min-w-0 border-b"
+          style={{ borderColor: "var(--line)", color: "var(--fg)" }}
         >
-          <span className="truncate min-w-0" title={branchFilter}>Filtered: {branchFilter}</span>
-          <button onClick={() => setBranchFilter("")} className="underline cursor-pointer shrink-0">
+          <span className="truncate min-w-0" title={branchFilter}>
+            <span className="dn-label mr-1.5">Filter</span>
+            <span className="mono">{branchFilter}</span>
+          </span>
+          <button onClick={() => setBranchFilter("")} className="dn-label cursor-pointer shrink-0 hover:!text-[var(--fg)]">
             Clear
           </button>
         </div>
@@ -317,20 +320,21 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
               <div key={rem.name} className="mb-1">
                 <div
                   className="px-3 py-1 text-[11px] font-medium flex items-center justify-between gap-1 min-w-0"
-                  style={{ color: "var(--text-muted)" }}
+                  style={{ color: "var(--muted)" }}
                   title={rem.fetchUrl}
                 >
                   <span className="truncate min-w-0">{rem.name}</span>
-                  <span className="shrink-0">{remBranches.length}</span>
+                  <span className="mono shrink-0">{remBranches.length}</span>
                 </div>
                 {remBranches.map((rb) => (
                   <div
                     key={rb.fullName}
                     onDoubleClick={() => handleCheckout(rb.name)}
-                    className="flex items-center gap-1.5 pl-6 pr-2 py-1 text-xs cursor-pointer hover:bg-white/5 rounded mx-1 min-w-0"
+                    className="flex items-center gap-1.5 pl-6 pr-2 py-1 text-xs cursor-pointer dn-hover min-w-0"
+                    style={{ color: "var(--soft)" }}
                     title={`${rb.name} (double-click to checkout tracking branch)`}
                   >
-                    <Cloud size={11} style={{ color: "var(--accent-blue)" }} className="shrink-0" />
+                    <Cloud size={11} className="shrink-0" />
                     <span className="truncate">{rb.name.replace(`${rem.name}/`, "")}</span>
                   </div>
                 ))}
@@ -338,7 +342,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             );
           })}
           {remotes.length === 0 && (
-            <div className="px-4 py-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
+            <div className="px-4 py-1 text-[11px]" style={{ color: "var(--muted)" }}>
               No remotes configured
             </div>
           )}
@@ -353,27 +357,28 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
         count={pullRequests.length}
       />
       {openSections.prs && (
-        <div className="pb-1 px-2 flex flex-col gap-1">
+        <div className="pb-1 px-1 flex flex-col">
           {pullRequests.map((pr) => (
             <div
               key={pr.id}
-              className="p-1.5 rounded text-xs hover:bg-white/5 border border-transparent hover:border-white/10 min-w-0"
+              className="p-1.5 text-xs dn-hover border-b min-w-0"
+              style={{ borderColor: "var(--line)" }}
               title={`#${pr.number} ${pr.title}`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-medium truncate">
-                  #{pr.number} {pr.title}
+                  <span className="mono" style={{ color: "var(--muted)" }}>#{pr.number}</span> {pr.title}
                 </span>
                 <button
                   onClick={() => api.openExternalUrl(pr.url)}
-                  className="opacity-60 hover:opacity-100 cursor-pointer shrink-0"
+                  className="dn-icon-btn w-5 h-5 shrink-0"
                   title="Open in browser"
                 >
                   <ExternalLink size={11} />
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-1 mt-1 text-[10px] min-w-0" style={{ color: "var(--text-muted)" }}>
-                <span className="truncate min-w-0">{pr.sourceBranch}</span>
+              <div className="flex items-center justify-between gap-1 mt-1 text-[10px] min-w-0" style={{ color: "var(--muted)" }}>
+                <span className="mono truncate min-w-0">{pr.sourceBranch}</span>
                 <button
                   onClick={async () => {
                     if (!activeRepoPath) return;
@@ -385,8 +390,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                       addToast("error", String(e));
                     }
                   }}
-                  className="underline cursor-pointer shrink-0"
-                  style={{ color: "var(--accent-teal)" }}
+                  className="dn-label cursor-pointer shrink-0"
+                  style={{ color: "var(--fg)" }}
                 >
                   Checkout
                 </button>
@@ -394,7 +399,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             </div>
           ))}
           {pullRequests.length === 0 && (
-            <div className="px-2 py-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
+            <div className="px-2 py-1 text-[11px]" style={{ color: "var(--muted)" }}>
               No open PRs (configure token in Settings)
             </div>
           )}
@@ -409,22 +414,22 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
         count={issues.length}
       />
       {openSections.issues && (
-        <div className="pb-1 px-2 flex flex-col gap-1">
+        <div className="pb-1 px-1 flex flex-col">
           {issues.map((iss) => (
             <div
               key={iss.id}
               onClick={() => api.openExternalUrl(iss.url)}
-              className="p-1.5 rounded text-xs hover:bg-white/5 cursor-pointer flex items-center justify-between gap-1 min-w-0"
+              className="p-1.5 text-xs dn-hover cursor-pointer flex items-center justify-between gap-1 min-w-0"
               title={`#${iss.number} ${iss.title}`}
             >
               <span className="truncate">
-                #{iss.number} {iss.title}
+                <span className="mono" style={{ color: "var(--muted)" }}>#{iss.number}</span> {iss.title}
               </span>
               <ExternalLink size={11} className="shrink-0 opacity-50" />
             </div>
           ))}
           {issues.length === 0 && (
-            <div className="px-2 py-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
+            <div className="px-2 py-1 text-[11px]" style={{ color: "var(--muted)" }}>
               No open issues
             </div>
           )}
@@ -444,14 +449,14 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
           {worktrees.map((wt) => (
             <div
               key={wt.path}
-              className="group flex items-center justify-between gap-1 px-2 py-1 rounded text-xs hover:bg-white/5 min-w-0"
+              className="group flex items-center justify-between gap-1 px-2 py-1 text-xs dn-hover min-w-0"
               title={wt.path}
             >
               <button
                 onClick={() => openRepoTab(wt.path)}
                 className="flex items-center gap-1.5 min-w-0 text-left cursor-pointer"
               >
-                <GitBranch size={11} className="shrink-0" style={{ color: wt.isMain ? "var(--accent-teal)" : "var(--accent-purple)" }} />
+                <GitBranch size={11} className="shrink-0" style={{ color: wt.isMain ? "var(--fg)" : "var(--soft)" }} />
                 <span className="truncate">{wt.branch || wt.headSha.slice(0, 7)}</span>
               </button>
               {!wt.isMain && (
@@ -466,7 +471,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                       addToast("error", String(e));
                     }
                   }}
-                  className="opacity-0 group-hover:opacity-75 hover:!opacity-100 cursor-pointer shrink-0"
+                  className="dn-icon-btn w-5 h-5 opacity-0 group-hover:opacity-75 hover:!opacity-100 shrink-0"
                   title="Remove worktree"
                 >
                   <Trash2 size={11} />
@@ -491,12 +496,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             <div
               key={t.name}
               onDoubleClick={() => handleCheckout(t.name)}
-              className="group flex items-center justify-between gap-1 px-4 py-1 text-xs hover:bg-white/5 cursor-pointer min-w-0"
+              className="group flex items-center justify-between gap-1 px-4 py-1 text-xs dn-hover cursor-pointer min-w-0"
               title={t.name}
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <Tag size={11} className="shrink-0" style={{ color: "var(--accent-amber)" }} />
-                <span className="truncate">{t.name}</span>
+                <Tag size={11} className="shrink-0" style={{ color: "var(--soft)" }} />
+                <span className="mono truncate">{t.name}</span>
               </div>
               <button
                 onClick={async (e) => {
@@ -506,7 +511,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                   await refreshCore();
                   addToast("success", `Deleted tag ${t.name}`);
                 }}
-                className="opacity-0 group-hover:opacity-70 hover:!opacity-100 cursor-pointer shrink-0"
+                className="dn-icon-btn w-5 h-5 opacity-0 group-hover:opacity-70 hover:!opacity-100 shrink-0"
                 title="Delete tag"
               >
                 <Trash2 size={11} />
@@ -529,11 +534,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
           {stashes.map((st) => (
             <div
               key={st.name}
-              className="group flex items-center justify-between gap-1 px-3 py-1 text-xs hover:bg-white/5 min-w-0"
+              className="group flex items-center justify-between gap-1 px-3 py-1 text-xs dn-hover min-w-0"
               title={st.message}
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <Archive size={11} style={{ color: "var(--accent-amber)" }} className="shrink-0" />
+                <Archive size={11} style={{ color: "var(--soft)" }} className="shrink-0" />
                 <span className="truncate">{st.message}</span>
               </div>
               <div className="hidden group-hover:flex items-center gap-1 shrink-0">
@@ -548,8 +553,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                       addToast("error", String(e));
                     }
                   }}
-                  className="text-[10px] px-1 rounded cursor-pointer"
-                  style={{ backgroundColor: "var(--bg-elevated)" }}
+                  className="dn-btn min-h-0 h-5 px-1.5 text-[10px]"
                 >
                   Apply
                 </button>
@@ -559,8 +563,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                     await api.dropStash(activeRepoPath, st.index);
                     await refreshCore();
                   }}
-                  className="text-[10px] px-1 rounded cursor-pointer"
-                  style={{ color: "var(--accent-red)" }}
+                  className="dn-btn dn-btn-danger min-h-0 h-5 px-1.5 text-[10px]"
                 >
                   Drop
                 </button>
@@ -588,8 +591,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                 await refreshCore();
                 addToast("success", "Submodules updated");
               }}
-              className="gk-btn w-full min-w-0 px-2 py-1 mb-1 text-[11px]"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+              className="dn-btn w-full min-w-0 px-2 h-7 mb-1"
               title="git submodule update --init --recursive"
             >
               <RefreshCw size={11} className="shrink-0" />
@@ -600,11 +602,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             <div
               key={sm.path}
               onClick={() => openRepoTab(`${activeRepoPath}/${sm.path}`)}
-              className="flex items-center justify-between gap-1 px-2 py-1 text-xs rounded hover:bg-white/5 cursor-pointer min-w-0"
+              className="flex items-center justify-between gap-1 px-2 py-1 text-xs dn-hover cursor-pointer min-w-0"
               title={sm.path}
             >
-              <span className="truncate min-w-0">{sm.path}</span>
-              <span className="text-[10px] shrink-0" style={{ color: "var(--text-muted)" }}>
+              <span className="mono truncate min-w-0">{sm.path}</span>
+              <span className="mono text-[10.5px] shrink-0" style={{ color: "var(--muted)" }}>
                 {sm.status}
               </span>
             </div>
@@ -624,23 +626,21 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
           {!gitflow?.initialized ? (
             <button
               onClick={() => onOpenModal({ type: "gitflow-init" })}
-              className="gk-btn py-1 w-full"
-              style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+              className="dn-btn dn-btn-primary h-7 w-full"
             >
               Initialize GitFlow
             </button>
           ) : (
             <>
-              <div className="text-[11px] break-words" style={{ color: "var(--text-muted)" }}>
+              <div className="text-[11px] break-words" style={{ color: "var(--muted)" }}>
                 Main: <span className="mono">{gitflow.masterBranch}</span> · Dev:{" "}
                 <span className="mono">{gitflow.developBranch}</span>
               </div>
               <button
                 onClick={() => onOpenModal({ type: "gitflow-start" })}
-                className="gk-btn py-1 w-full"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                className="dn-btn h-7 w-full min-w-0"
               >
-                Start Feature / Release / Hotfix
+                <span className="truncate">Start feature / release / hotfix</span>
               </button>
               {localBranches
                 .filter(
@@ -657,7 +657,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                     : "hotfix";
                   return (
                     <div key={fb.name} className="flex items-center justify-between gap-1 text-[11px] min-w-0" title={fb.name}>
-                      <span className="truncate min-w-0">{fb.name}</span>
+                      <span className="mono truncate min-w-0">{fb.name}</span>
                       <button
                         onClick={async () => {
                           if (!activeRepoPath) return;
@@ -669,8 +669,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                             addToast("error", String(e));
                           }
                         }}
-                        className="px-1.5 py-0.5 rounded cursor-pointer shrink-0"
-                        style={{ backgroundColor: "var(--accent-green-soft)", color: "var(--accent-green)" }}
+                        className="dn-btn min-h-0 h-5 px-1.5 text-[10px] shrink-0"
                       >
                         Finish
                       </button>
@@ -692,7 +691,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
       {openSections.lfs && (
         <div className="px-3 pb-3 flex flex-col gap-1.5 text-xs">
           {!lfsStatus?.installed ? (
-            <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+            <div className="text-[11px]" style={{ color: "var(--muted)" }}>
               git-lfs binary not detected on PATH
             </div>
           ) : (
@@ -702,7 +701,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                   value={lfsPattern}
                   onChange={(e) => setLfsPattern(e.target.value)}
                   placeholder="*.psd, *.bin"
-                  className="gk-input flex-1 min-w-0 text-[11px] py-1"
+                  className="dn-input flex-1 min-w-0 text-[11px] py-1"
                 />
                 <button
                   onClick={async () => {
@@ -712,8 +711,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                     await refreshCore();
                     addToast("success", "LFS pattern tracked");
                   }}
-                  className="gk-btn px-2 text-[11px] shrink-0"
-                  style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                  className="dn-btn dn-btn-primary px-2 shrink-0"
                 >
                   Track
                 </button>
@@ -727,8 +725,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                       await api.lfsUntrack(activeRepoPath, pat);
                       await refreshCore();
                     }}
-                    style={{ color: "var(--accent-red)" }}
-                    className="cursor-pointer shrink-0"
+                    style={{ color: "var(--danger)" }}
+                    className="dn-label cursor-pointer shrink-0"
                   >
                     Untrack
                   </button>
@@ -737,15 +735,13 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
               <div className="flex gap-1 mt-1">
                 <button
                   onClick={() => activeRepoPath && api.lfsPull(activeRepoPath).then(() => addToast("success", "LFS pull done"))}
-                  className="gk-btn flex-1 min-w-0 py-1 text-[11px]"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn flex-1 min-w-0 h-7"
                 >
                   Pull
                 </button>
                 <button
                   onClick={() => activeRepoPath && api.lfsPush(activeRepoPath).then(() => addToast("success", "LFS push done"))}
-                  className="gk-btn flex-1 min-w-0 py-1 text-[11px]"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn flex-1 min-w-0 h-7"
                 >
                   Push
                 </button>
@@ -766,13 +762,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
             style={{
               left: Math.max(8, Math.min(dragDropChoice.x, window.innerWidth - 236)),
               top: Math.max(8, Math.min(dragDropChoice.y, window.innerHeight - 168)),
-              backgroundColor: "var(--bg-modal)",
-              borderColor: "var(--border-default)",
-              boxShadow: "var(--shadow-popover)",
             }}
-            className="ok-animate-in fixed w-56 rounded-md border p-1.5 flex flex-col gap-0.5 text-xs"
+            className="dn-animate-in dn-surface fixed w-60 py-1 flex flex-col text-xs"
           >
-            <div className="px-2 py-1 text-[11px] font-semibold break-all" style={{ color: "var(--text-muted)" }}>
+            <div className="px-3 py-1.5 text-[11px] mono break-all" style={{ color: "var(--muted)" }}>
               {dragDropChoice.source} → {dragDropChoice.target}
             </div>
             <button
@@ -785,7 +778,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                 await refreshCore();
                 addToast("info", res || `Merged ${source} into ${target}`);
               }}
-              className="text-left px-2.5 py-1.5 rounded hover:bg-white/5 cursor-pointer"
+              className="text-left px-3 py-1.5 dn-hover cursor-pointer"
             >
               Merge <b>{dragDropChoice.source}</b> into <b>{dragDropChoice.target}</b>
             </button>
@@ -799,7 +792,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                 await refreshCore();
                 addToast("info", res || `Rebased ${source} onto ${target}`);
               }}
-              className="text-left px-2.5 py-1.5 rounded hover:bg-white/5 cursor-pointer"
+              className="text-left px-3 py-1.5 dn-hover cursor-pointer"
             >
               Rebase <b>{dragDropChoice.source}</b> onto <b>{dragDropChoice.target}</b>
             </button>
@@ -811,8 +804,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ width, onOpenModal }) 
                 await api.checkoutTarget(activeRepoPath, source);
                 await openInteractiveRebase(target);
               }}
-              className="text-left px-2.5 py-1.5 rounded hover:bg-white/5 cursor-pointer"
-              style={{ color: "var(--accent-teal)" }}
+              className="text-left px-3 py-1.5 dn-hover cursor-pointer"
             >
               Interactive Rebase {dragDropChoice.source} onto {dragDropChoice.target}
             </button>

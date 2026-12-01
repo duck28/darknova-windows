@@ -13,14 +13,6 @@ interface EditableStep {
   message: string;
 }
 
-const ACTION_COLORS: Record<RebaseAction, { bg: string; fg: string }> = {
-  pick: { bg: "var(--accent-teal-soft)", fg: "var(--accent-teal)" },
-  reword: { bg: "var(--accent-blue-soft)", fg: "var(--accent-blue)" },
-  edit: { bg: "var(--accent-amber-soft)", fg: "var(--accent-amber)" },
-  squash: { bg: "var(--accent-purple-soft)", fg: "var(--accent-purple)" },
-  fixup: { bg: "var(--accent-green-soft)", fg: "var(--accent-green)" },
-  drop: { bg: "var(--accent-red-soft)", fg: "var(--accent-red)" },
-};
 
 export const InteractiveRebaseView: React.FC = () => {
   const activeRepoPath = useAppStore((s) => s.activeRepoPath);
@@ -85,20 +77,15 @@ export const InteractiveRebaseView: React.FC = () => {
   return (
     <div
       className="flex-1 h-full flex flex-col overflow-hidden min-w-0"
-      style={{ backgroundColor: "var(--bg-canvas)" }}
+      style={{ backgroundColor: "var(--bg)" }}
     >
       <div
         className="min-h-11 py-1.5 px-4 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
-        style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+        style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="px-2 py-0.5 rounded text-[11px] font-bold uppercase shrink-0"
-            style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
-          >
-            Interactive Rebase
-          </span>
-          <span className="text-xs truncate" style={{ color: "var(--text-secondary)" }}>
+          <span className="dn-heading text-[15px] shrink-0">Interactive rebase</span>
+          <span className="text-xs truncate" style={{ color: "var(--soft)" }}>
             Rebasing {steps.length} commit(s) onto{" "}
             <span className="mono">{rebaseOntoSha.slice(0, 7)}</span> (top executes first)
           </span>
@@ -107,30 +94,35 @@ export const InteractiveRebaseView: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={closeCenterOverlay}
-            className="gk-btn px-3 py-1 text-xs"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+            className="dn-btn px-3"
           >
             <X size={13} /> Cancel
           </button>
           <button
             disabled={running || steps.length === 0}
             onClick={handleStart}
-            className="gk-btn px-3.5 py-1 text-xs font-semibold"
-            style={{ backgroundColor: "var(--accent-green)", color: "#fff" }}
+            className="dn-btn dn-btn-primary px-3.5"
           >
-            <Play size={13} /> {running ? "Rebasing..." : "Start Rebase"}
+            <Play size={13} /> {running ? "Rebasing..." : "Start rebase"}
           </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2 max-w-4xl w-full mx-auto">
+      <div className="flex-1 overflow-y-auto p-4 flex flex-col max-w-4xl w-full mx-auto">
+        {steps.length > 0 && (
+          <div className="dn-label pb-2 border-b" style={{ borderColor: "var(--line)" }}>
+            Steps · drag to reorder
+          </div>
+        )}
         {steps.length === 0 ? (
-          <div className="text-sm text-center py-12" style={{ color: "var(--text-muted)" }}>
-            No commits between {rebaseOntoSha.slice(0, 7)} and HEAD.
+          <div className="text-center py-12 flex flex-col gap-2" style={{ color: "var(--muted)" }}>
+            <div className="dn-display text-2xl">Nothing to rebase</div>
+            <div className="text-xs">
+              No commits between <span className="mono">{rebaseOntoSha.slice(0, 7)}</span> and HEAD.
+            </div>
           </div>
         ) : (
           steps.map((step, idx) => {
-            const col = ACTION_COLORS[step.action];
             const showMessageEditor =
               step.action === "reword" || step.action === "squash";
             return (
@@ -145,46 +137,40 @@ export const InteractiveRebaseView: React.FC = () => {
                     setDragIdx(null);
                   }
                 }}
-                className="rounded-md border p-2.5 flex flex-col gap-2"
+                className="border-b py-2.5 flex flex-col gap-2 dn-hover"
                 style={{
-                  backgroundColor: "var(--bg-elevated)",
-                  borderColor:
-                    step.action === "drop" ? "var(--accent-red)" : "var(--border-default)",
-                  opacity: step.action === "drop" ? 0.6 : 1,
+                  borderColor: "var(--line)",
+                  opacity: step.action === "drop" ? 0.55 : 1,
                 }}
               >
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <GripVertical
                     size={15}
                     className="cursor-grab shrink-0"
-                    style={{ color: "var(--text-muted)" }}
+                    style={{ color: "var(--muted)" }}
                   />
+                  <span className="mono text-[12px] w-5 shrink-0" style={{ color: "var(--muted)" }}>
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
 
-                  <div className="flex flex-wrap items-center gap-1 shrink-0">
-                    {actions.map((act) => {
-                      const active = step.action === act;
-                      const c = ACTION_COLORS[act];
-                      return (
-                        <button
-                          key={act}
-                          onClick={() => setAction(idx, act)}
-                          className="px-2 py-0.5 rounded text-[11px] font-semibold uppercase cursor-pointer border"
-                          style={{
-                            backgroundColor: active ? c.bg : "transparent",
-                            color: active ? c.fg : "var(--text-muted)",
-                            borderColor: active ? c.fg : "var(--border-subtle)",
-                          }}
-                        >
-                          {act}
-                        </button>
-                      );
-                    })}
+                  <div className="dn-seg h-6 shrink-0">
+                    {actions.map((act) => (
+                      <button
+                        key={act}
+                        onClick={() => setAction(idx, act)}
+                        className={`dn-label px-2 ${step.action === act ? "active" : ""}`}
+                        style={
+                          step.action === act && act === "drop"
+                            ? { backgroundColor: "var(--danger)", color: "var(--bg)" }
+                            : undefined
+                        }
+                      >
+                        {act}
+                      </button>
+                    ))}
                   </div>
 
-                  <span
-                    className="mono text-xs px-1.5 py-0.5 rounded shrink-0"
-                    style={{ backgroundColor: col.bg, color: col.fg }}
-                  >
+                  <span className="mono text-xs shrink-0" style={{ color: "var(--soft)" }}>
                     {step.item.shortSha}
                   </span>
 
@@ -200,8 +186,7 @@ export const InteractiveRebaseView: React.FC = () => {
                     <button
                       disabled={idx === 0}
                       onClick={() => move(idx, idx - 1)}
-                      className="gk-btn p-1"
-                      style={{ backgroundColor: "var(--bg-chrome)" }}
+                      className="dn-icon-btn w-6 h-6"
                       title="Move earlier"
                     >
                       <ArrowUp size={12} />
@@ -209,8 +194,7 @@ export const InteractiveRebaseView: React.FC = () => {
                     <button
                       disabled={idx === steps.length - 1}
                       onClick={() => move(idx, idx + 1)}
-                      className="gk-btn p-1"
-                      style={{ backgroundColor: "var(--bg-chrome)" }}
+                      className="dn-icon-btn w-6 h-6"
                       title="Move later"
                     >
                       <ArrowDown size={12} />
@@ -229,7 +213,7 @@ export const InteractiveRebaseView: React.FC = () => {
                         )
                       )
                     }
-                    className="gk-input w-full text-xs mono"
+                    className="dn-input w-full text-xs mono"
                     placeholder="Enter new commit message..."
                   />
                 )}

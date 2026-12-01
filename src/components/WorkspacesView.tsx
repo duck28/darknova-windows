@@ -140,24 +140,23 @@ export const WorkspacesView: React.FC = () => {
   return (
     <div
       className="flex-1 h-full flex flex-col md:flex-row overflow-hidden"
-      style={{ backgroundColor: "var(--bg-canvas)" }}
+      style={{ backgroundColor: "var(--bg)" }}
     >
       {/* Left Workspaces List */}
       <div
         className="@container w-full max-h-44 border-b md:max-h-none md:w-60 lg:w-64 md:border-b-0 md:border-r p-3 flex flex-col gap-2 shrink-0 min-w-0 overflow-x-hidden"
-        style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
+        style={{ backgroundColor: "var(--panel)", borderColor: "var(--line)" }}
       >
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="min-w-0 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--text-secondary)" }}>
-            <Layers size={14} className="shrink-0" style={{ color: "var(--accent-teal)" }} />
+          <span className="dn-label min-w-0 flex items-center gap-1.5">
+            <Layers size={12} className="shrink-0" />
             <span className="truncate">Workspaces</span>
           </span>
           {/* Labels only when the column is wide enough; icon-only (with tooltips) otherwise */}
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => setOpenWorkspaceModalOpen(true)}
-              className="gk-btn px-2 py-1 text-xs whitespace-nowrap"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+              className="dn-btn px-2 whitespace-nowrap"
               title="Scan: open folder & recursively discover Git repos"
               aria-label="Scan folder for repositories"
             >
@@ -166,8 +165,7 @@ export const WorkspacesView: React.FC = () => {
             </button>
             <button
               onClick={() => setCreating(true)}
-              className="gk-btn px-2 py-1 text-xs whitespace-nowrap"
-              style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+              className="dn-btn dn-btn-primary px-2 whitespace-nowrap"
               title="New workspace"
               aria-label="New workspace"
             >
@@ -184,34 +182,31 @@ export const WorkspacesView: React.FC = () => {
               value={newWsName}
               onChange={(e) => setNewWsName(e.target.value)}
               placeholder="Workspace name..."
-              className="gk-input flex-1 min-w-0 text-xs py-1"
+              className="dn-input flex-1 min-w-0 text-xs py-1"
             />
             <button
               type="submit"
-              className="gk-btn px-2 text-xs shrink-0"
-              style={{ backgroundColor: "var(--accent-green)", color: "#fff" }}
+              className="dn-btn dn-btn-primary px-2 shrink-0"
             >
               Add
             </button>
           </form>
         )}
 
-        <div className="flex-1 overflow-y-auto flex flex-col gap-1 mt-1">
+        <div className="flex-1 overflow-y-auto flex flex-col mt-1 -mx-3 border-t" style={{ borderColor: "var(--line)" }}>
           {config.workspaces.map((ws) => (
             <div
               key={ws.id}
               onClick={() => selectWs(ws.id)}
-              style={{
-                backgroundColor:
-                  ws.id === selectedId ? "var(--accent-teal-soft)" : "transparent",
-                color: ws.id === selectedId ? "var(--accent-teal)" : "var(--text-primary)",
-              }}
-              className="group flex items-center justify-between gap-2 px-2.5 py-2 rounded text-xs cursor-pointer hover:bg-white/5 min-w-0"
+              style={{ borderColor: "var(--line)" }}
+              className={`group flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer border-b dn-hover min-w-0 ${
+                ws.id === selectedId ? "dn-selected" : ""
+              }`}
               title={ws.name}
             >
               <div className="min-w-0 flex-1">
                 <div className="font-semibold truncate">{ws.name}</div>
-                <div className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>
+                <div className="mono text-[10.5px] truncate" style={{ color: "var(--muted)" }}>
                   {ws.repoPaths.length} repo(s)
                 </div>
               </div>
@@ -227,7 +222,7 @@ export const WorkspacesView: React.FC = () => {
                     setSelectedId(next.workspaces[0]?.id || null);
                   }
                 }}
-                className="opacity-0 group-hover:opacity-75 hover:!opacity-100 cursor-pointer shrink-0"
+                className="dn-icon-btn w-6 h-6 opacity-0 group-hover:opacity-75 hover:!opacity-100 shrink-0"
                 title="Delete workspace"
               >
                 <Trash2 size={12} />
@@ -235,7 +230,7 @@ export const WorkspacesView: React.FC = () => {
             </div>
           ))}
           {config.workspaces.length === 0 && (
-            <div className="text-xs py-6 text-center" style={{ color: "var(--text-muted)" }}>
+            <div className="text-xs px-3 py-6" style={{ color: "var(--muted)" }}>
               Create a workspace to group & manage related repositories together.
             </div>
           )}
@@ -245,91 +240,89 @@ export const WorkspacesView: React.FC = () => {
       {/* Right Workspace Detail */}
       <div className="flex-1 min-w-0 p-4 md:p-6 overflow-y-auto">
         {!selectedWs ? (
-          <div className="flex flex-col items-center justify-center h-full gap-2 text-center" style={{ color: "var(--text-muted)" }}>
-            <Layers size={32} />
-            <div className="text-sm">Select or create a Workspace</div>
+          <div className="flex flex-col items-center justify-center h-full gap-3 text-center" style={{ color: "var(--muted)" }}>
+            <Layers size={24} />
+            <div className="dn-display text-3xl">No workspace</div>
+            <div className="text-xs">Select or create a workspace.</div>
           </div>
         ) : (
-          <div className="max-w-5xl mx-auto flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <h1 className="text-lg font-bold truncate">{selectedWs.name}</h1>
-                <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                  {selectedWs.repoPaths.length} repositories in workspace
+          <div className="max-w-5xl mx-auto flex flex-col gap-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0 flex flex-col gap-2">
+                <span className="dn-label">Workspace</span>
+                <h1 className="dn-display text-[clamp(28px,4vw,44px)] m-0 truncate">{selectedWs.name}</h1>
+                <p className="text-xs m-0" style={{ color: "var(--soft)" }}>
+                  <span className="mono">{selectedWs.repoPaths.length}</span> repositories
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={handleAddRepoToWs}
-                  className="gk-btn px-3 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                  className="dn-btn dn-btn-primary px-3"
                 >
-                  <FolderPlus size={13} /> Add Repository
+                  <FolderPlus size={13} /> Add repository
                 </button>
                 <button
                   onClick={handleBulkFetch}
                   disabled={loading || selectedWs.repoPaths.length === 0}
-                  className="gk-btn px-3 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn px-3"
                 >
-                  <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Fetch All
+                  <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Fetch all
                 </button>
                 <button
                   onClick={handleBulkPull}
                   disabled={loading || selectedWs.repoPaths.length === 0}
-                  className="gk-btn px-3 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn px-3"
                 >
-                  <ArrowDownToLine size={13} /> Pull All
+                  <ArrowDownToLine size={13} /> Pull all
                 </button>
               </div>
             </div>
 
-            <div
-              className="rounded-lg border overflow-x-auto"
-              style={{ borderColor: "var(--border-default)" }}
-            >
+            <div className="border-t overflow-x-auto" style={{ borderColor: "var(--line-strong)" }}>
               <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                 <thead>
-                  <tr
-                    className="border-b text-[11px] uppercase"
-                    style={{
-                      backgroundColor: "var(--bg-chrome)",
-                      borderColor: "var(--border-subtle)",
-                      color: "var(--text-muted)",
-                    }}
-                  >
-                    <th className="py-2 px-3">Repository</th>
-                    <th className="py-2 px-3">Branch</th>
-                    <th className="py-2 px-3">Changes</th>
-                    <th className="py-2 px-3">Sync</th>
-                    <th className="py-2 px-3 text-right">Actions</th>
+                  <tr className="border-b" style={{ borderColor: "var(--line)" }}>
+                    <th className="dn-label py-2 px-3">Repository</th>
+                    <th className="dn-label py-2 px-3">Branch</th>
+                    <th className="dn-label py-2 px-3">Changes</th>
+                    <th className="dn-label py-2 px-3">Sync</th>
+                    <th className="dn-label py-2 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {summaries.map((s) => (
                     <tr
                       key={s.path}
-                      className="border-b hover:bg-white/5"
-                      style={{ borderColor: "var(--border-subtle)" }}
+                      className="border-b dn-hover"
+                      style={{ borderColor: "var(--line)" }}
                     >
                       <td className="py-2.5 px-3">
                         <div className="font-semibold">{s.name}</div>
-                        <div className="text-[11px] mono truncate max-w-xs" style={{ color: "var(--text-muted)" }}>
+                        <div className="text-[11px] mono truncate max-w-xs" style={{ color: "var(--muted)" }}>
                           {s.path}
                         </div>
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded" style={{ backgroundColor: "var(--bg-elevated)" }}>
-                          <GitBranch size={11} style={{ color: "var(--accent-teal)" }} />
+                        <span
+                          className="mono inline-flex items-center gap-1 px-1.5 text-[11px] border"
+                          style={{ borderColor: "var(--line-strong)" }}
+                        >
+                          <GitBranch size={11} />
                           {s.branch || (s.isValid ? "detached" : "invalid")}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
                         {s.dirtyCount > 0 ? (
-                          <span style={{ color: "var(--accent-amber)" }}>{s.dirtyCount} uncommitted</span>
+                          <span className="flex items-center gap-1.5" style={{ color: "var(--warning)" }}>
+                            <span className="dn-dot" style={{ backgroundColor: "var(--warning)" }} />
+                            <span className="mono">{s.dirtyCount}</span> uncommitted
+                          </span>
                         ) : (
-                          <span style={{ color: "var(--accent-green)" }}>Clean</span>
+                          <span className="flex items-center gap-1.5" style={{ color: "var(--soft)" }}>
+                            <span className="dn-dot" style={{ backgroundColor: "var(--success)" }} />
+                            Clean
+                          </span>
                         )}
                       </td>
                       <td className="py-2.5 px-3 mono">
@@ -339,15 +332,14 @@ export const WorkspacesView: React.FC = () => {
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             onClick={() => openRepoTab(s.path)}
-                            className="gk-btn px-2.5 py-1 text-[11px]"
-                            style={{ backgroundColor: "var(--accent-teal-soft)", color: "var(--accent-teal)" }}
+                            className="dn-btn px-2.5 h-6 min-h-0"
                           >
-                            Open Tab
+                            Open tab
                           </button>
                           <button
                             onClick={() => handleRemoveRepo(s.path)}
-                            className="gk-btn p-1"
-                            style={{ color: "var(--accent-red)" }}
+                            className="dn-icon-btn w-6 h-6"
+                            style={{ color: "var(--danger)" }}
                             title="Remove from workspace"
                           >
                             <Trash2 size={13} />
@@ -358,7 +350,7 @@ export const WorkspacesView: React.FC = () => {
                   ))}
                   {summaries.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center" style={{ color: "var(--text-muted)" }}>
+                      <td colSpan={5} className="py-8 text-center" style={{ color: "var(--muted)" }}>
                         No repositories added to this workspace yet.
                       </td>
                     </tr>

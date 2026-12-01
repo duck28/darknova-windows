@@ -46,27 +46,27 @@ class ErrorBoundary extends React.Component<
       return (
         <div
           className="w-full h-full flex flex-col items-center justify-center p-8 gap-3 text-center"
-          style={{ backgroundColor: "var(--bg-app)", color: "var(--text-primary)" }}
+          style={{ backgroundColor: "var(--bg)", color: "var(--fg)" }}
         >
-          <div className="text-base font-semibold" style={{ color: "var(--accent-red)" }}>
-            Tako encountered a UI error
+          <div className="dn-label" style={{ color: "var(--danger)" }}>
+            UI error
           </div>
+          <div className="dn-heading text-xl">Darknova hit a problem drawing this view</div>
           <pre
-            className="text-xs mono p-3 rounded border max-w-xl overflow-auto selectable"
+            className="text-xs mono p-3 border max-w-xl overflow-auto selectable"
             style={{
-              backgroundColor: "var(--bg-modal)",
-              borderColor: "var(--border-default)",
-              color: "var(--text-secondary)",
+              backgroundColor: "var(--panel)",
+              borderColor: "var(--line-strong)",
+              color: "var(--soft)",
             }}
           >
             {this.state.error.message}
           </pre>
           <button
             onClick={() => this.setState({ error: null })}
-            className="gk-btn px-4 py-1.5 text-xs"
-            style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+            className="dn-btn dn-btn-primary px-4 h-8"
           >
-            Recover View
+            Recover view
           </button>
         </div>
       );
@@ -156,7 +156,7 @@ const AppShell: React.FC = () => {
         e.preventDefault();
         setLeftCollapsed((v) => !v);
       } else if (mod && key === "f" && useAppStore.getState().mainView === "repo") {
-        const searchEl = document.getElementById("ok-commit-search") as HTMLInputElement | null;
+        const searchEl = document.getElementById("dn-commit-search") as HTMLInputElement | null;
         if (searchEl) {
           e.preventDefault();
           searchEl.focus();
@@ -249,10 +249,10 @@ const AppShell: React.FC = () => {
   if (!loaded) {
     return (
       <div
-        className="w-full h-full flex items-center justify-center text-sm"
-        style={{ backgroundColor: "var(--bg-app)", color: "var(--text-secondary)" }}
+        className="w-full h-full flex items-center justify-center dn-label"
+        style={{ backgroundColor: "var(--bg)" }}
       >
-        Loading Tako...
+        Loading Darknova
       </div>
     );
   }
@@ -260,7 +260,7 @@ const AppShell: React.FC = () => {
   return (
     <div
       className="w-full h-full flex flex-col overflow-hidden"
-      style={{ backgroundColor: "var(--bg-app)", color: "var(--text-primary)" }}
+      style={{ backgroundColor: "var(--bg)", color: "var(--fg)" }}
     >
       {/* Top Tab Bar */}
       <TabBar />
@@ -349,20 +349,21 @@ const AppShell: React.FC = () => {
           <div
             key={t.id}
             onClick={() => removeToast(t.id)}
-            className="ok-animate-in pointer-events-auto px-3.5 py-2 rounded-md border text-xs font-medium max-w-sm cursor-pointer break-words"
-            style={{
-              backgroundColor: "var(--bg-modal)",
-              borderColor:
-                t.kind === "error"
-                  ? "var(--accent-red)"
-                  : t.kind === "success"
-                  ? "var(--accent-green)"
-                  : "var(--accent-teal)",
-              color: "var(--text-primary)",
-              boxShadow: "var(--shadow-popover)",
-            }}
+            className="dn-animate-in dn-surface pointer-events-auto flex items-start gap-2.5 px-3 py-2 text-xs max-w-sm cursor-pointer break-words"
+            style={{ color: "var(--fg)" }}
           >
-            {t.text}
+            <span
+              className="dn-dot mt-[5px]"
+              style={{
+                backgroundColor:
+                  t.kind === "error"
+                    ? "var(--danger)"
+                    : t.kind === "success"
+                    ? "var(--success)"
+                    : "var(--muted)",
+              }}
+            />
+            <span className="min-w-0">{t.text}</span>
           </div>
         ))}
       </div>

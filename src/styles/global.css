@@ -1,6 +1,45 @@
 @import "tailwindcss";
 @import "./themes.css";
 
+/* ---------------------------------------------------------------------------
+ * Fonts (bundled, latin subset, variable weight). System fonts are fallbacks.
+ * ------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../assets/fonts/space-grotesk-latin-var.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+
 * {
   box-sizing: border-box;
 }
@@ -13,16 +52,35 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: var(--bg-app);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
   font-size: 13px;
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
 
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+
+select option {
+  background-color: var(--panel);
+  color: var(--fg);
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
 .mono {
-  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   user-select: text;
 }
 
@@ -30,7 +88,55 @@ body,
   user-select: text;
 }
 
-/* Custom slim scrollbars */
+/* Square everything: checkboxes and radios included. */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+input[type="checkbox"]::before,
+input[type="radio"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--bg);
+  transform: scale(0);
+  transition: transform 120ms var(--ease);
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+
+input[type="checkbox"]:checked::before,
+input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+  border-color: var(--fg);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Thin, square scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -41,94 +147,323 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 148, 158, 0.25);
-  border-radius: 4px;
+  background: var(--line-strong);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 148, 158, 0.45);
+  background: var(--muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Focus: 2px solid fg, offset 2px. Never coloured. */
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/*
+ * Component classes live in the components layer so Tailwind utilities on the
+ * same element (h-6, min-h-0, pl-7, text-[10px] ...) can still override them.
+ */
+@layer components {
+/* ---------------------------------------------------------------------------
+ * Resize handles: a hairline that firms up on hover.
+ * ------------------------------------------------------------------------- */
+
+.resize-handle-v,
+.resize-handle-h {
+  position: relative;
+  flex-shrink: 0;
+  background: transparent;
 }
 
 .resize-handle-v {
   width: 4px;
   cursor: col-resize;
-  background: transparent;
-  transition: background-color 0.15s;
-  flex-shrink: 0;
-}
-
-.resize-handle-v:hover,
-.resize-handle-v.dragging {
-  background: var(--accent-teal);
 }
 
 .resize-handle-h {
   height: 4px;
   cursor: row-resize;
-  background: transparent;
-  transition: background-color 0.15s;
-  flex-shrink: 0;
 }
 
-.resize-handle-h:hover,
-.resize-handle-h.dragging {
-  background: var(--accent-teal);
+.resize-handle-v::after,
+.resize-handle-h::after {
+  content: "";
+  position: absolute;
+  background: var(--line);
+  transition: background-color 150ms var(--ease);
 }
 
-.gk-btn {
+.resize-handle-v::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.resize-handle-h::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.resize-handle-v:hover::after,
+.resize-handle-h:hover::after {
+  background: var(--line-strong);
+}
+
+.resize-handle-v.dragging::after,
+.resize-handle-h.dragging::after {
+  background: var(--fg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Type roles
+ * ------------------------------------------------------------------------- */
+
+/* Labels, section headers, column headers, toolbar captions. */
+.dn-label {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+/* Headings in sheets, modals and the start page. */
+.dn-heading {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--fg);
+}
+
+/* Big display text: start page title, empty states. */
+.dn-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ *   .dn-btn                ghost/secondary: transparent, line-strong border
+ *   .dn-btn-primary        fg fill, bg text; hover inverts
+ *   .dn-btn-danger         ghost in the danger colour
+ *   .dn-icon-btn           borderless square icon hit area, raised on hover
+ * ------------------------------------------------------------------------- */
+
+.dn-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: 500;
+  gap: 6px;
+  min-height: 26px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s, opacity 0.12s;
-  border: 1px solid transparent;
+  color: var(--fg);
+  background-color: transparent;
+  border: 1px solid var(--line-strong);
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
+    color 150ms var(--ease);
 }
 
-.gk-btn:disabled {
+.dn-btn:not(:disabled):hover {
+  border-color: var(--fg);
+}
+
+.dn-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.gk-input {
-  background: var(--bg-input);
-  color: var(--text-primary);
-  border: 1px solid var(--border-default);
-  border-radius: 5px;
+.dn-btn.dn-btn-primary {
+  background-color: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.dn-btn.dn-btn-primary:not(:disabled):hover {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+.dn-btn.dn-btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.dn-btn.dn-btn-danger:not(:disabled):hover {
+  background-color: var(--danger);
+  color: var(--bg);
+}
+
+/* Active state for ghost buttons used as toggles. */
+.dn-btn.dn-btn-on {
+  background-color: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.dn-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: var(--soft);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.dn-icon-btn:not(:disabled):hover {
+  background-color: var(--raised);
+  color: var(--fg);
+}
+
+.dn-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+ * Inputs
+ * ------------------------------------------------------------------------- */
+
+.dn-input {
+  background: var(--raised);
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
   padding: 6px 9px;
   font-size: 12.5px;
   outline: none;
-  transition: border-color 0.12s;
+  transition: border-color 150ms var(--ease);
 }
 
-.gk-input:focus {
-  border-color: var(--accent-teal);
+.dn-input::placeholder {
+  color: var(--muted);
 }
 
-.gk-btn:not(:disabled):hover {
-  filter: brightness(1.08);
+.dn-input:focus {
+  border-color: var(--fg);
 }
 
-.gk-btn:not(:disabled):active {
-  transform: translateY(0.5px);
+.dn-input:focus-visible {
+  outline: none;
 }
 
-.gk-btn:focus-visible,
-.gk-input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--accent-teal);
-  outline-offset: -1px;
+/* ---------------------------------------------------------------------------
+ * Tabs: plain text, muted; active is fg with a 2px fg underline.
+ * ------------------------------------------------------------------------- */
+
+.dn-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
-.gk-hover {
-  transition: background-color 0.12s;
+.dn-tab:hover {
+  color: var(--fg);
 }
 
-.gk-hover:hover {
-  background-color: var(--bg-hover) !important;
+.dn-tab.active {
+  color: var(--fg);
+  border-bottom-color: var(--fg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Segmented controls: square segments split by hairlines, active inverted.
+ * ------------------------------------------------------------------------- */
+
+.dn-seg {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+}
+
+.dn-seg > button {
+  background: transparent;
+  color: var(--soft);
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.dn-seg > button:first-child {
+  border-left: 0;
+}
+
+.dn-seg > button:hover {
+  color: var(--fg);
+}
+
+.dn-seg > button.active {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Rows: hover raised; selected = selection fill + 2px fg bar on the left.
+ * ------------------------------------------------------------------------- */
+
+.dn-hover {
+  transition: background-color 120ms var(--ease);
+}
+
+.dn-hover:hover {
+  background-color: var(--raised) !important;
+}
+
+.dn-selected {
+  background-color: var(--selection) !important;
+  box-shadow: inset 2px 0 0 var(--fg);
+}
+
+/* Popovers, menus and modals share one surface. */
+.dn-surface {
+  background-color: var(--panel);
+  border: 1px solid var(--line-strong);
+}
+
+/* 6px square status dot. */
+.dn-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
 }
 
 .no-scrollbar {
@@ -139,18 +474,45 @@ button:focus-visible {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+}
 
-@keyframes ok-fade-in {
+/* ---------------------------------------------------------------------------
+ * Motion: subtle fades only.
+ * ------------------------------------------------------------------------- */
+
+@keyframes dn-fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px) scale(0.99);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-.ok-animate-in {
-  animation: ok-fade-in 0.14s ease-out;
+.dn-animate-in {
+  animation: dn-fade-in 160ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lucide icons: thin strokes everywhere. */
+svg.lucide {
+  stroke-width: 1.5;
+}
+
+@layer base {
+  pre,
+  code {
+    font-family: var(--font-mono);
+  }
 }

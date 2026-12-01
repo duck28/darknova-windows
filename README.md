@@ -1,10 +1,10 @@
-# Tako for Git™ — Windows
+# Darknova for Git™ — Windows
 
-**Tako** is a free, open-source (MIT) desktop Git client built with **Tauri v2 (Rust)** and **React + TypeScript**, with a multi-colored commit graph, visual merge and rebase tools, and every feature included—no paywalls, no account, no telemetry.
+**Darknova** is a free, open-source (MIT) desktop Git client built with **Tauri v2 (Rust)** and **React + TypeScript**, with a multi-colored commit graph, visual merge and rebase tools, and every feature included—no paywalls, no account, no telemetry.
 
 ## Features
 
-- **Multi-Lane Commit Graph**: Virtualized multi-lane SVG commit graph with 8-color neon-pastel rails, `// WIP` top virtual node, stash nodes, GPG/SSH signature badges, inline Local/Remote/Synced/Tag/Stash pills, and drag-and-drop branch operations.
+- **Multi-Lane Commit Graph**: Virtualized multi-lane SVG commit graph with 8 muted lane colors, square nodes and straight edges, a `// WIP` top virtual node, stash nodes, GPG/SSH signature badges, inline Local/Remote/Synced/Tag/Stash pills, and drag-and-drop branch operations.
 - **Staging & Diffs**: Unified & Split side-by-side diffs, file/hunk/line-level staging, unstaging & discarding, plus **File Blame** and **File History**.
 - **Visual 3-Way Merge Conflict Editor**: Side-by-side Current (Ours) vs Incoming (Theirs) conflict blocks with selection checkboxes and a live editable Output pane.
 - **Visual Interactive Rebase**: Drag-and-drop commit reordering with `Pick`, `Reword`, `Edit`, `Squash`, `Fixup`, and `Drop` actions plus inline message editing.
@@ -14,7 +14,7 @@
 - **Patch Sharing & Application**: Export `.patch` files, share via GitHub Gist, or apply local/URL patches with 3-way fallback.
 - **Multi-Profile Support**: Switch Git `user.name`, `user.email`, SSH keys, GPG signing, and themes per profile.
 - **AI Commit Message Generation**: Bring your own API key (OpenAI, Anthropic, Google Gemini) or run 100% locally via **Ollama**.
-- **Themes & Command Palette**: Dark, Midnight, Light, and High Contrast themes; `Ctrl+P` / `Ctrl+K` fuzzy command palette; Undo/Redo history stack.
+- **Themes & Command Palette**: System, Dark, and Light themes in a monochrome, square-cornered design; `Ctrl+P` / `Ctrl+K` fuzzy command palette; Undo/Redo history stack.
 
 ## Development & Build
 
@@ -46,4 +46,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-Git™ is a trademark of Software Freedom Conservancy. Tako is an independent project and is not affiliated with or endorsed by the Git project.
+Git and the Git logo are trademarks of Software Freedom Conservancy, Inc. Darknova is an independent project and is not affiliated with or endorsed by the Git project.

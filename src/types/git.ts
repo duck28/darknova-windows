@@ -341,7 +341,7 @@ export interface GistShareResult {
   id: string;
 }
 
-export type ThemeName = "dark" | "light" | "high-contrast" | "midnight";
+export type ThemeName = "system" | "dark" | "light";
 
 export interface AppConfig {
   theme: ThemeName;

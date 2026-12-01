@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCommitGraphLayout } from "./graphLayout";
+import { computeCommitGraphLayout, graphEdgePath, GRAPH_PALETTE } from "./graphLayout";
 import type { CommitInfo } from "../types/git";
 
 function makeCommit(sha: string, parents: string[], subject = "msg"): CommitInfo {
@@ -60,5 +60,31 @@ describe("computeCommitGraphLayout", () => {
     expect(res.rows[0].isWip).toBe(true);
     expect(res.rows[0].edgesFromHere[0].isDashed).toBe(true);
     expect(res.rows[0].edgesFromHere[0].toRow).toBe(1);
+  });
+});
+
+describe("graphEdgePath", () => {
+  it("draws same-lane edges as one vertical segment", () => {
+    expect(graphEdgePath(14, 14, 14, 70, 28)).toBe("M 14 14 L 14 70");
+  });
+
+  it("leaves the node on a 45 degree diagonal, then runs vertically", () => {
+    expect(graphEdgePath(14, 14, 30, 98, 28)).toBe("M 14 14 L 30 30 L 30 98");
+    expect(graphEdgePath(30, 14, 14, 98, 28)).toBe("M 30 14 L 14 30 L 14 98");
+  });
+
+  it("keeps wide lane jumps within one row", () => {
+    expect(graphEdgePath(14, 14, 78, 98, 28)).toBe("M 14 14 L 78 42 L 78 98");
+  });
+
+  it("never emits curve commands", () => {
+    expect(graphEdgePath(14, 14, 46, 42, 28)).not.toMatch(/[CQSA]/);
+  });
+});
+
+describe("GRAPH_PALETTE", () => {
+  it("uses the theme foreground for lane 0 and eight lanes in total", () => {
+    expect(GRAPH_PALETTE).toHaveLength(8);
+    expect(GRAPH_PALETTE[0]).toBe("var(--graph-lane-0)");
   });
 });

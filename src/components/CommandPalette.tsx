@@ -168,6 +168,13 @@ export const CommandPalette: React.FC = () => {
         run: () => setSettingsOpen(true),
       },
       {
+        id: "theme-system",
+        label: "Theme: System",
+        category: "Theme",
+        icon: <Palette size={14} />,
+        run: () => setTheme("system"),
+      },
+      {
         id: "theme-dark",
         label: "Theme: Dark",
         category: "Theme",
@@ -180,20 +187,6 @@ export const CommandPalette: React.FC = () => {
         category: "Theme",
         icon: <Palette size={14} />,
         run: () => setTheme("light"),
-      },
-      {
-        id: "theme-midnight",
-        label: "Theme: Midnight Neon",
-        category: "Theme",
-        icon: <Palette size={14} />,
-        run: () => setTheme("midnight"),
-      },
-      {
-        id: "theme-hc",
-        label: "Theme: High Contrast",
-        category: "Theme",
-        icon: <Palette size={14} />,
-        run: () => setTheme("high-contrast"),
       }
     );
 
@@ -218,23 +211,18 @@ export const CommandPalette: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/50"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60"
       onClick={() => setCommandPaletteOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ok-animate-in w-[560px] max-w-[92vw] rounded-lg border overflow-hidden flex flex-col"
-        style={{
-          backgroundColor: "var(--bg-modal)",
-          borderColor: "var(--border-default)",
-          boxShadow: "var(--shadow-popover)",
-        }}
+        className="dn-animate-in dn-surface w-[560px] max-w-[92vw] overflow-hidden flex flex-col"
       >
         <div
-          className="flex items-center gap-2 px-3 py-2.5 border-b"
-          style={{ borderColor: "var(--border-subtle)" }}
+          className="flex items-center gap-2.5 px-3 h-11 border-b"
+          style={{ borderColor: "var(--line)" }}
         >
-          <Command size={15} style={{ color: "var(--accent-teal)" }} />
+          <Command size={15} style={{ color: "var(--muted)" }} />
           <input
             autoFocus
             value={query}
@@ -257,34 +245,34 @@ export const CommandPalette: React.FC = () => {
               }
             }}
             placeholder="Type a command, branch name, or repository..."
-            className="flex-1 bg-transparent outline-none text-sm"
-            style={{ color: "var(--text-primary)" }}
+            className="flex-1 bg-transparent outline-none text-sm focus-visible:outline-none"
+            style={{ color: "var(--fg)" }}
           />
+          <span className="mono text-[10.5px] shrink-0" style={{ color: "var(--muted)" }}>
+            Esc
+          </span>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-1.5 flex flex-col gap-0.5">
+        <div className="max-h-80 overflow-y-auto py-1 flex flex-col">
           {filtered.map((item, idx) => (
             <button
               key={item.id}
               onClick={() => exec(item)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left cursor-pointer"
-              style={{
-                backgroundColor:
-                  idx === activeIdx ? "var(--accent-teal-soft)" : "transparent",
-                color: idx === activeIdx ? "var(--accent-teal)" : "var(--text-primary)",
-              }}
+              onMouseMove={() => setActiveIdx(idx)}
+              className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left cursor-pointer ${
+                idx === activeIdx ? "dn-selected" : ""
+              }`}
+              style={{ color: idx === activeIdx ? "var(--fg)" : "var(--soft)" }}
             >
               <span className="flex items-center gap-2.5 truncate">
                 {item.icon}
                 <span className="truncate">{item.label}</span>
               </span>
-              <span className="text-[10px] uppercase shrink-0" style={{ color: "var(--text-muted)" }}>
-                {item.category}
-              </span>
+              <span className="dn-label text-[10px] shrink-0">{item.category}</span>
             </button>
           ))}
           {filtered.length === 0 && (
-            <div className="py-6 text-center text-xs" style={{ color: "var(--text-muted)" }}>
+            <div className="py-6 text-center text-xs" style={{ color: "var(--muted)" }}>
               No matching commands
             </div>
           )}

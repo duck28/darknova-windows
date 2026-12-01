@@ -101,27 +101,27 @@ export const LaunchpadView: React.FC = () => {
 
   return (
     <div
-      className="flex-1 h-full overflow-y-auto p-6"
-      style={{ backgroundColor: "var(--bg-canvas)" }}
+      className="flex-1 h-full overflow-y-auto p-4 sm:p-6 md:p-8"
+      style={{ backgroundColor: "var(--bg)" }}
     >
-      <div className="max-w-6xl mx-auto flex flex-col gap-5">
+      <div className="max-w-6xl mx-auto flex flex-col gap-8">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Rocket size={22} style={{ color: "var(--accent-teal)" }} />
-            <div>
-              <h1 className="text-lg font-bold">Launchpad</h1>
-              <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                Unified Pull Requests, Issues & Work In Progress across all repositories
-              </p>
-            </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-3 min-w-0">
+            <span className="dn-label flex items-center gap-2">
+              <Rocket size={12} /> Across repositories
+            </span>
+            <h1 className="dn-display text-[clamp(32px,5vw,52px)] m-0">Launchpad</h1>
+            <p className="text-xs m-0" style={{ color: "var(--soft)" }}>
+              Pull requests, issues and work in progress across all tracked repositories.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <select
               value={selectedWsId}
               onChange={(e) => setSelectedWsId(e.target.value)}
-              className="gk-input text-xs"
+              className="dn-input text-xs"
             >
               <option value="all">All Tracked Repos ({repoPaths.length})</option>
               {config.workspaces.map((w) => (
@@ -135,13 +135,13 @@ export const LaunchpadView: React.FC = () => {
               <Search
                 size={13}
                 className="absolute left-2.5 top-1/2 -translate-y-1/2"
-                style={{ color: "var(--text-muted)" }}
+                style={{ color: "var(--muted)" }}
               />
               <input
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder="Filter PRs, issues, repos..."
-                className="gk-input pl-8 text-xs w-full sm:w-48"
+                className="dn-input pl-8 text-xs w-full sm:w-48"
               />
             </div>
 
@@ -151,8 +151,7 @@ export const LaunchpadView: React.FC = () => {
                 setCreatePrOpen(true);
               }}
               disabled={repoPaths.length === 0}
-              className="gk-btn px-3 py-1.5 text-xs"
-              style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+              className="dn-btn dn-btn-primary px-3"
             >
               <Plus size={13} /> New PR
             </button>
@@ -160,16 +159,14 @@ export const LaunchpadView: React.FC = () => {
             <button
               onClick={load}
               disabled={loading}
-              className="gk-btn px-3 py-1.5 text-xs"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+              className="dn-btn px-3"
             >
               <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh
             </button>
 
             <button
               onClick={() => setSettingsOpen(true, "forges")}
-              className="gk-btn px-2.5 py-1.5 text-xs"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+              className="dn-btn px-2.5"
               title="Configure GitHub / GitLab / Gitea tokens"
             >
               <Settings size={13} /> Accounts
@@ -178,42 +175,41 @@ export const LaunchpadView: React.FC = () => {
         </div>
 
         {/* WIP Across Repos */}
-        <section
-          className="rounded-lg border p-4"
-          style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
-        >
-          <h2 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: "var(--text-secondary)" }}>
-            <FolderGit2 size={14} style={{ color: "var(--accent-amber)" }} />
-            Work In Progress ({wip.length})
+        <section className="border-t pt-3" style={{ borderColor: "var(--line)" }}>
+          <h2 className="dn-label m-0 mb-3 flex items-center gap-2">
+            <FolderGit2 size={12} />
+            Work in progress
+            <span className="mono tracking-normal">{wip.length}</span>
           </h2>
           {wip.length === 0 ? (
-            <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+            <div className="text-xs" style={{ color: "var(--muted)" }}>
               All tracked repositories have clean working trees and are synced.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l" style={{ borderColor: "var(--line)" }}>
               {wip.map((w) => (
                 <div
                   key={w.path}
                   onClick={() => openRepoTab(w.path)}
-                  className="p-3 rounded-md border cursor-pointer hover:border-teal-500/60 flex items-center justify-between"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="p-3 border-r border-b cursor-pointer dn-hover flex items-center justify-between gap-2"
+                  style={{ borderColor: "var(--line)" }}
                 >
                   <div className="min-w-0">
                     <div className="font-semibold text-xs truncate">{w.name}</div>
-                    <div className="text-[11px] flex items-center gap-1.5 mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                    <div className="text-[11px] flex items-center gap-1.5 mt-0.5" style={{ color: "var(--soft)" }}>
                       <GitBranch size={11} />
-                      <span className="truncate">{w.branch || "detached"}</span>
+                      <span className="mono truncate">{w.branch || "detached"}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] shrink-0">
+                  <div className="mono flex items-center gap-1.5 text-[11px] shrink-0">
                     {w.dirtyCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--accent-amber-soft)", color: "var(--accent-amber)" }}>
-                        {w.dirtyCount} dirty
+                      <span className="flex items-center gap-1.5" style={{ color: "var(--warning)" }}>
+                        <span className="dn-dot" style={{ backgroundColor: "var(--warning)" }} />
+                        {w.dirtyCount}
                       </span>
                     )}
-                    {w.ahead > 0 && <span style={{ color: "var(--accent-green)" }}>↑{w.ahead}</span>}
-                    {w.behind > 0 && <span style={{ color: "var(--accent-red)" }}>↓{w.behind}</span>}
+                    {w.ahead > 0 && <span style={{ color: "var(--soft)" }}>↑{w.ahead}</span>}
+                    {w.behind > 0 && <span style={{ color: "var(--soft)" }}>↓{w.behind}</span>}
                   </div>
                 </div>
               ))}
@@ -224,32 +220,30 @@ export const LaunchpadView: React.FC = () => {
         {/* PRs + Issues Columns */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Pull Requests */}
-          <section
-            className="rounded-lg border p-4 flex flex-col gap-2.5"
-            style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
-          >
-            <h2 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-2" style={{ color: "var(--text-secondary)" }}>
-              <GitPullRequest size={14} style={{ color: "var(--accent-green)" }} />
-              Open Pull Requests ({prs.length})
+          <section className="border-t pt-3 flex flex-col" style={{ borderColor: "var(--line)" }}>
+            <h2 className="dn-label m-0 mb-1 flex items-center gap-2">
+              <GitPullRequest size={12} />
+              Open pull requests
+              <span className="mono tracking-normal">{prs.length}</span>
             </h2>
             {prs.length === 0 ? (
-              <div className="text-xs py-4" style={{ color: "var(--text-muted)" }}>
+              <div className="text-xs py-4" style={{ color: "var(--muted)" }}>
                 No open pull requests found. Add a GitHub/GitLab/Gitea token in Settings for private repos.
               </div>
             ) : (
               prs.map((pr) => (
                 <div
                   key={`${pr.repoPath}-${pr.id}`}
-                  className="p-3 rounded-md border flex flex-col gap-1.5"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="py-3 border-b flex flex-col gap-1.5"
+                  style={{ borderColor: "var(--line)" }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-xs font-semibold">
-                        <span style={{ color: "var(--accent-teal)" }}>#{pr.number}</span>{" "}
+                        <span className="mono" style={{ color: "var(--muted)" }}>#{pr.number}</span>{" "}
                         {pr.title}
                       </div>
-                      <div className="text-[11px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                      <div className="text-[11px] mt-0.5" style={{ color: "var(--soft)" }}>
                         {pr.repoName} · {pr.author} ·{" "}
                         <span className="mono">{pr.sourceBranch}</span> →{" "}
                         <span className="mono">{pr.targetBranch}</span>
@@ -257,7 +251,7 @@ export const LaunchpadView: React.FC = () => {
                     </div>
                     <button
                       onClick={() => api.openExternalUrl(pr.url)}
-                      className="p-1 rounded hover:bg-white/10 cursor-pointer shrink-0"
+                      className="p-1 dn-icon-btn shrink-0"
                       title="Open in Browser"
                     >
                       <ExternalLink size={13} />
@@ -274,17 +268,15 @@ export const LaunchpadView: React.FC = () => {
                           addToast("error", String(e));
                         }
                       }}
-                      className="gk-btn px-2 py-1 text-[11px]"
-                      style={{ backgroundColor: "var(--accent-teal-soft)", color: "var(--accent-teal)" }}
+                      className="dn-btn px-2 h-6 min-h-0"
                     >
-                      Checkout PR Branch
+                      Checkout branch
                     </button>
                     <button
                       onClick={() => openRepoTab(pr.repoPath)}
-                      className="gk-btn px-2 py-1 text-[11px]"
-                      style={{ backgroundColor: "var(--bg-chrome)" }}
+                      className="dn-btn px-2 h-6 min-h-0"
                     >
-                      Open Repo
+                      Open repo
                     </button>
                   </div>
                 </div>
@@ -293,38 +285,36 @@ export const LaunchpadView: React.FC = () => {
           </section>
 
           {/* Issues */}
-          <section
-            className="rounded-lg border p-4 flex flex-col gap-2.5"
-            style={{ backgroundColor: "var(--bg-sidebar)", borderColor: "var(--border-subtle)" }}
-          >
-            <h2 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-2" style={{ color: "var(--text-secondary)" }}>
-              <CircleDot size={14} style={{ color: "var(--accent-purple)" }} />
-              Open Issues ({issues.length})
+          <section className="border-t pt-3 flex flex-col" style={{ borderColor: "var(--line)" }}>
+            <h2 className="dn-label m-0 mb-1 flex items-center gap-2">
+              <CircleDot size={12} />
+              Open issues
+              <span className="mono tracking-normal">{issues.length}</span>
             </h2>
             {issues.length === 0 ? (
-              <div className="text-xs py-4" style={{ color: "var(--text-muted)" }}>
+              <div className="text-xs py-4" style={{ color: "var(--muted)" }}>
                 No open issues found.
               </div>
             ) : (
               issues.map((iss) => (
                 <div
                   key={`${iss.repoPath}-${iss.id}`}
-                  className="p-3 rounded-md border flex flex-col gap-1.5"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="py-3 border-b flex flex-col gap-1.5"
+                  style={{ borderColor: "var(--line)" }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-xs font-semibold">
-                        <span style={{ color: "var(--accent-purple)" }}>#{iss.number}</span>{" "}
+                        <span className="mono" style={{ color: "var(--muted)" }}>#{iss.number}</span>{" "}
                         {iss.title}
                       </div>
-                      <div className="text-[11px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                      <div className="text-[11px] mt-0.5" style={{ color: "var(--soft)" }}>
                         {iss.repoName} · opened by {iss.author}
                       </div>
                     </div>
                     <button
                       onClick={() => api.openExternalUrl(iss.url)}
-                      className="p-1 rounded hover:bg-white/10 cursor-pointer shrink-0"
+                      className="p-1 dn-icon-btn shrink-0"
                     >
                       <ExternalLink size={13} />
                     </button>
@@ -333,8 +323,8 @@ export const LaunchpadView: React.FC = () => {
                     {iss.labels.map((lbl) => (
                       <span
                         key={lbl}
-                        className="px-1.5 py-0.5 rounded text-[10px]"
-                        style={{ backgroundColor: "var(--bg-chrome)", color: "var(--text-secondary)" }}
+                        className="mono px-1.5 text-[10.5px] border"
+                        style={{ borderColor: "var(--line-strong)", color: "var(--soft)" }}
                       >
                         {lbl}
                       </span>
@@ -355,10 +345,9 @@ export const LaunchpadView: React.FC = () => {
                           addToast("error", String(e));
                         }
                       }}
-                      className="gk-btn px-2 py-0.5 text-[11px] ml-auto"
-                      style={{ backgroundColor: "var(--accent-teal-soft)", color: "var(--accent-teal)" }}
+                      className="dn-btn px-2 h-6 min-h-0 ml-auto"
                     >
-                      Start Branch
+                      Start branch
                     </button>
                   </div>
                 </div>
@@ -371,26 +360,21 @@ export const LaunchpadView: React.FC = () => {
       {/* Create Pull Request Modal */}
       {createPrOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"
           onClick={() => setCreatePrOpen(false)}
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleCreatePr}
-            className="ok-animate-in w-[460px] max-w-[94vw] max-h-[90vh] overflow-y-auto rounded-lg border p-4 flex flex-col gap-3"
-            style={{
-              backgroundColor: "var(--bg-modal)",
-              borderColor: "var(--border-default)",
-              boxShadow: "var(--shadow-popover)",
-            }}
+            className="dn-animate-in dn-surface w-[460px] max-w-[94vw] max-h-[90vh] overflow-y-auto p-4 flex flex-col gap-3"
           >
-            <h3 className="text-sm font-semibold">Create Pull / Merge Request</h3>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Repository</span>
+            <h3 className="dn-heading text-lg m-0">Create Pull / Merge Request</h3>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Repository</span>
               <select
                 value={prRepo}
                 onChange={(e) => setPrRepo(e.target.value)}
-                className="gk-input"
+                className="dn-input"
               >
                 {repoPaths.map((p) => (
                   <option key={p} value={p}>
@@ -399,45 +383,45 @@ export const LaunchpadView: React.FC = () => {
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Title</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Title</span>
               <input
                 required
                 value={prTitle}
                 onChange={(e) => setPrTitle(e.target.value)}
                 placeholder="feat: implement ..."
-                className="gk-input"
+                className="dn-input"
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <label className="flex flex-col gap-1 text-xs">
-                <span style={{ color: "var(--text-secondary)" }}>Source Branch (head)</span>
+              <label className="flex flex-col gap-1.5 text-xs">
+                <span className="dn-label">Source Branch (head)</span>
                 <input
                   required
                   value={prHead}
                   onChange={(e) => setPrHead(e.target.value)}
                   placeholder="feature/xyz"
-                  className="gk-input"
+                  className="dn-input"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs">
-                <span style={{ color: "var(--text-secondary)" }}>Target Branch (base)</span>
+              <label className="flex flex-col gap-1.5 text-xs">
+                <span className="dn-label">Target Branch (base)</span>
                 <input
                   required
                   value={prBase}
                   onChange={(e) => setPrBase(e.target.value)}
                   placeholder="main"
-                  className="gk-input"
+                  className="dn-input"
                 />
               </label>
             </div>
-            <label className="flex flex-col gap-1 text-xs">
-              <span style={{ color: "var(--text-secondary)" }}>Description</span>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="dn-label">Description</span>
               <textarea
                 rows={4}
                 value={prBody}
                 onChange={(e) => setPrBody(e.target.value)}
-                className="gk-input resize-none"
+                className="dn-input resize-none"
               />
             </label>
             <label className="flex items-center gap-2 text-xs cursor-pointer">
@@ -448,15 +432,13 @@ export const LaunchpadView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCreatePrOpen(false)}
-                className="gk-btn px-3 py-1.5"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                className="dn-btn px-3"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="gk-btn px-3.5 py-1.5"
-                style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                className="dn-btn dn-btn-primary px-3.5"
               >
                 Create Pull Request
               </button>

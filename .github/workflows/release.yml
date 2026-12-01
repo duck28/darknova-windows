@@ -60,12 +60,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: Tako for Windows ${{ github.ref_name }}
+          releaseName: Darknova for Windows ${{ github.ref_name }}
           releaseBody: |
-            Windows installers for Tako ${{ github.ref_name }}.
+            Windows installers for Darknova ${{ github.ref_name }}.
 
-            - `Tako_*_x64-setup.exe` — standard installer (recommended)
-            - `Tako_*_x64_en-US.msi` — MSI package
+            - `Darknova_*_x64-setup.exe` — standard installer (recommended)
+            - `Darknova_*_x64_en-US.msi` — MSI package
 
             The installers are not code-signed yet, so Windows SmartScreen may warn on first run ("More info" → "Run anyway").
             Verify your download against `SHA256SUMS.txt` (PowerShell: `Get-FileHash <file>`).

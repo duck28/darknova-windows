@@ -5,6 +5,9 @@ pub mod models;
 pub mod terminal;
 pub mod watcher;
 
+/// User-Agent sent with every outgoing HTTP request (forge APIs, gists, patch downloads).
+pub const USER_AGENT: &str = concat!("darknova/", env!("CARGO_PKG_VERSION"));
+
 use config::ConfigStore;
 use git::undo::{UndoManager, UndoSnapshot};
 use models::*;
@@ -1028,5 +1031,5 @@ pub fn run() {
             pty_kill,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Tako");
+        .expect("error while running Darknova");
 }

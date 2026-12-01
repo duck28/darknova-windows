@@ -19,7 +19,7 @@ export const PatchModal: React.FC = () => {
   const [source, setSource] = useState<"unstaged" | "staged" | "all" | "commit">("all");
   const [patchText, setPatchText] = useState("");
   const [summary, setSummary] = useState("");
-  const [gistDesc, setGistDesc] = useState("Tako shared patch");
+  const [gistDesc, setGistDesc] = useState("Darknova shared patch");
   const [gistPublic, setGistPublic] = useState(false);
   const [sharedUrl, setSharedUrl] = useState<string | null>(null);
 
@@ -80,7 +80,7 @@ export const PatchModal: React.FC = () => {
       const res = await api.sharePatchGist(
         githubToken,
         gistDesc,
-        "tako.patch",
+        "darknova.patch",
         patchText,
         gistPublic
       );
@@ -136,43 +136,34 @@ export const PatchModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ok-animate-in w-[740px] max-w-[94vw] h-[580px] max-h-[90vh] rounded-lg border flex flex-col overflow-hidden"
-        style={{
-          backgroundColor: "var(--bg-modal)",
-          borderColor: "var(--border-default)",
-          boxShadow: "var(--shadow-popover)",
-        }}
+        className="dn-animate-in dn-surface w-[740px] max-w-[94vw] h-[580px] max-h-[90vh] flex flex-col overflow-hidden"
       >
         <div
-          className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2"
-          style={{ backgroundColor: "var(--bg-chrome)", borderColor: "var(--border-subtle)" }}
+          className="pl-4 pr-2 border-b flex flex-wrap items-stretch justify-between gap-x-4"
+          style={{ borderColor: "var(--line)" }}
         >
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <h3 className="text-sm font-semibold">Patch Sharing & Application</h3>
-            <div className="flex gap-1 sm:ml-2">
+          <div className="flex flex-wrap items-stretch gap-x-5 min-w-0">
+            <h3 className="dn-heading text-lg m-0 self-center py-3">Patches</h3>
+            <div className="flex items-stretch gap-4">
               <button
                 onClick={() => setTab("create")}
-                className="gk-btn px-2.5 py-1 text-xs"
-                style={{
-                  backgroundColor: tab === "create" ? "var(--accent-teal)" : "var(--bg-elevated)",
-                  color: tab === "create" ? "var(--text-inverse)" : "var(--text-primary)",
-                }}
+                className={`dn-tab ${tab === "create" ? "active" : ""}`}
               >
-                Create & Share Patch
+                Create & share
               </button>
               <button
                 onClick={() => setTab("apply")}
-                className="gk-btn px-2.5 py-1 text-xs"
-                style={{
-                  backgroundColor: tab === "apply" ? "var(--accent-teal)" : "var(--bg-elevated)",
-                  color: tab === "apply" ? "var(--text-inverse)" : "var(--text-primary)",
-                }}
+                className={`dn-tab ${tab === "apply" ? "active" : ""}`}
               >
-                Apply Patch
+                Apply
               </button>
             </div>
           </div>
-          <button onClick={() => setPatchModalOpen(false)} className="p-1 rounded hover:bg-white/10 cursor-pointer">
+          <button
+            onClick={() => setPatchModalOpen(false)}
+            className="dn-icon-btn w-8 h-8 self-center"
+            title="Close"
+          >
             <X size={16} />
           </button>
         </div>
@@ -180,24 +171,21 @@ export const PatchModal: React.FC = () => {
         {tab === "create" ? (
           <div className="flex-1 p-4 flex flex-col gap-3 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
+              <div className="dn-seg h-7">
                 {(["all", "staged", "unstaged", "commit"] as const).map((s) => (
                   <button
                     key={s}
                     disabled={s === "commit" && !selectedCommit}
                     onClick={() => setSource(s)}
-                    className="gk-btn px-2.5 py-1 text-xs capitalize"
-                    style={{
-                      backgroundColor: source === s ? "var(--accent-teal-soft)" : "var(--bg-elevated)",
-                      borderColor: source === s ? "var(--accent-teal)" : "var(--border-default)",
-                      color: source === s ? "var(--accent-teal)" : "var(--text-primary)",
-                    }}
+                    className={`dn-label px-2.5 disabled:opacity-40 disabled:cursor-not-allowed ${
+                      source === s ? "active" : ""
+                    }`}
                   >
-                    {s === "all" ? "All WIP" : s === "commit" ? "Selected Commit" : s}
+                    {s === "all" ? "All WIP" : s === "commit" ? "Selected commit" : s}
                   </button>
                 ))}
               </div>
-              <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+              <span className="mono text-[11px]" style={{ color: "var(--muted)" }}>
                 {summary}
               </span>
             </div>
@@ -205,7 +193,7 @@ export const PatchModal: React.FC = () => {
             <textarea
               readOnly
               value={patchText || "(No diff available for selected source)"}
-              className="flex-1 gk-input mono text-xs resize-none selectable"
+              className="flex-1 dn-input mono text-xs resize-none selectable"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -214,7 +202,7 @@ export const PatchModal: React.FC = () => {
                   value={gistDesc}
                   onChange={(e) => setGistDesc(e.target.value)}
                   placeholder="Gist description..."
-                  className="gk-input text-xs w-48"
+                  className="dn-input text-xs w-48"
                 />
                 <label className="flex items-center gap-1 text-xs cursor-pointer">
                   <input type="checkbox" checked={gistPublic} onChange={(e) => setGistPublic(e.target.checked)} />
@@ -223,8 +211,7 @@ export const PatchModal: React.FC = () => {
                 <button
                   disabled={busy || !patchText.trim()}
                   onClick={handleShareGist}
-                  className="gk-btn px-2.5 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--accent-purple)", color: "#fff" }}
+                  className="dn-btn px-2.5"
                 >
                   <Share2 size={12} /> Share as Gist
                 </button>
@@ -237,16 +224,14 @@ export const PatchModal: React.FC = () => {
                     navigator.clipboard.writeText(patchText);
                     addToast("info", "Patch copied to clipboard");
                   }}
-                  className="gk-btn px-2.5 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn px-2.5"
                 >
                   <Copy size={12} /> Copy
                 </button>
                 <button
                   disabled={!patchText.trim()}
                   onClick={handleSaveFile}
-                  className="gk-btn px-3 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--accent-teal)", color: "var(--text-inverse)" }}
+                  className="dn-btn dn-btn-primary px-3"
                 >
                   <Download size={12} /> Save .patch
                 </button>
@@ -255,13 +240,17 @@ export const PatchModal: React.FC = () => {
 
             {sharedUrl && (
               <div
-                className="px-3 py-1.5 rounded text-xs flex items-center justify-between"
-                style={{ backgroundColor: "var(--accent-green-soft)", color: "var(--accent-green)" }}
+                className="pt-2 border-t text-xs flex items-center justify-between gap-2"
+                style={{ borderColor: "var(--line)" }}
               >
-                <span className="truncate">Gist URL: {sharedUrl}</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="dn-dot" style={{ backgroundColor: "var(--success)" }} />
+                  <span className="dn-label shrink-0">Gist</span>
+                  <span className="mono truncate">{sharedUrl}</span>
+                </span>
                 <button
                   onClick={() => api.openExternalUrl(sharedUrl)}
-                  className="underline ml-2 cursor-pointer shrink-0"
+                  className="dn-btn px-2 h-6 min-h-0 shrink-0"
                 >
                   Open
                 </button>
@@ -273,23 +262,21 @@ export const PatchModal: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={handleImportFile}
-                className="gk-btn px-3 py-1.5 text-xs shrink-0"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                className="dn-btn px-3 shrink-0"
               >
-                <FileUp size={13} /> Load .patch File
+                <FileUp size={13} /> Load .patch file
               </button>
               <div className="flex-1 min-w-[200px] flex gap-1.5">
                 <input
                   value={fetchUrl}
                   onChange={(e) => setFetchUrl(e.target.value)}
                   placeholder="Or paste GitHub Gist / raw patch URL..."
-                  className="gk-input flex-1 text-xs"
+                  className="dn-input flex-1 text-xs"
                 />
                 <button
                   disabled={busy || !fetchUrl.trim()}
                   onClick={handleFetchUrl}
-                  className="gk-btn px-3 py-1.5 text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-default)" }}
+                  className="dn-btn px-3"
                 >
                   <Link size={12} /> Fetch
                 </button>
@@ -300,7 +287,7 @@ export const PatchModal: React.FC = () => {
               value={applyText}
               onChange={(e) => setApplyText(e.target.value)}
               placeholder="Paste unified diff / git format-patch content here..."
-              className="flex-1 gk-input mono text-xs resize-none selectable"
+              className="flex-1 dn-input mono text-xs resize-none selectable"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -312,10 +299,9 @@ export const PatchModal: React.FC = () => {
               <button
                 disabled={busy || !applyText.trim()}
                 onClick={handleApplyPatch}
-                className="gk-btn px-4 py-1.5 text-xs font-semibold"
-                style={{ backgroundColor: "var(--accent-green)", color: "#fff" }}
+                className="dn-btn dn-btn-primary px-4"
               >
-                <Check size={13} /> Apply Patch to Working Tree
+                <Check size={13} /> Apply to working tree
               </button>
             </div>
           </div>
